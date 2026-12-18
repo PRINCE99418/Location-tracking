@@ -39,8 +39,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -111,8 +113,9 @@ fun HistoryScreen(
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
-                            .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.bgRoot)
-                            .border(1.dp, if (selected) colors.primary else colors.border)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (selected) colors.primary.copy(alpha = 0.22f) else colors.glassDeep.copy(alpha = 0.6f))
+                            .border(1.dp, if (selected) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.45f), RoundedCornerShape(50))
                             .clickable { onFilterChanged(f) }
                             .padding(8.dp),
                         contentAlignment = Alignment.Center
@@ -120,7 +123,7 @@ fun HistoryScreen(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) colors.primary else colors.textMuted
+                            color = if (selected) colors.glassHighlight else colors.textMuted
                         )
                     }
                 }
@@ -152,8 +155,9 @@ fun HistoryScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(colors.danger.copy(alpha = 0.2f))
-                                    .border(1.dp, colors.danger)
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(colors.danger.copy(alpha = 0.22f))
+                                    .border(1.dp, colors.danger.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
                                     .padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.CenterEnd
                             ) {

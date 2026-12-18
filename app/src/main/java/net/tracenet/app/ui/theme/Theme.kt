@@ -16,6 +16,9 @@ data class TraceSemanticColors(
     val bgRoot: Color,
     val bgPanel: Color,
     val bgElevated: Color,
+    val glassDeep: Color,
+    val glassHighlight: Color,
+    val glowBlue: Color,
     val border: Color,
     val primary: Color,
     val primaryDim: Color,
@@ -32,6 +35,9 @@ val LocalTraceColors = staticCompositionLocalOf {
         bgRoot = TraceColors.BgRoot,
         bgPanel = TraceColors.BgPanel,
         bgElevated = TraceColors.BgElevated,
+        glassDeep = TraceColors.GlassDeep,
+        glassHighlight = TraceColors.GlassHighlight,
+        glowBlue = TraceColors.GlowBlue,
         border = TraceColors.Border,
         primary = TraceColors.Primary,
         primaryDim = TraceColors.PrimaryDim,
@@ -44,7 +50,7 @@ val LocalTraceColors = staticCompositionLocalOf {
     )
 }
 
-private val TerminalColorScheme = darkColorScheme(
+private val ArcticGlassColorScheme = darkColorScheme(
     primary = TraceColors.Primary,
     onPrimary = TraceColors.Black,
     primaryContainer = TraceColors.BgElevated,
@@ -67,12 +73,12 @@ private val TerminalColorScheme = darkColorScheme(
     onError = TraceColors.Black
 )
 
-private val SharpShapes = Shapes(
-    extraSmall = RoundedCornerShape(0.dp),
-    small = RoundedCornerShape(0.dp),
-    medium = RoundedCornerShape(0.dp),
-    large = RoundedCornerShape(0.dp),
-    extraLarge = RoundedCornerShape(0.dp)
+private val FrostedGlassShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
@@ -83,6 +89,9 @@ fun TraceNetTheme(
         bgRoot = TraceColors.BgRoot,
         bgPanel = TraceColors.BgPanel,
         bgElevated = TraceColors.BgElevated,
+        glassDeep = TraceColors.GlassDeep,
+        glassHighlight = TraceColors.GlassHighlight,
+        glowBlue = TraceColors.GlowBlue,
         border = TraceColors.Border,
         primary = TraceColors.Primary,
         primaryDim = TraceColors.PrimaryDim,
@@ -95,9 +104,9 @@ fun TraceNetTheme(
     )
     CompositionLocalProvider(LocalTraceColors provides semanticColors) {
         MaterialTheme(
-            colorScheme = TerminalColorScheme,
+            colorScheme = ArcticGlassColorScheme,
             typography = TraceTypography,
-            shapes = SharpShapes,
+            shapes = FrostedGlassShapes,
             content = content
         )
     }

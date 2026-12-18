@@ -36,6 +36,7 @@ import net.tracenet.app.ui.screens.HistoryScreen
 import net.tracenet.app.ui.screens.IpIntelScreen
 import net.tracenet.app.ui.screens.LogScreen
 import net.tracenet.app.ui.screens.NetReconScreen
+import net.tracenet.app.ui.screens.OsintHubScreen
 import net.tracenet.app.ui.screens.PaywallScreen
 import net.tracenet.app.ui.screens.PipelineScreen
 import net.tracenet.app.ui.screens.RegistryScreen
@@ -53,6 +54,7 @@ import net.tracenet.app.viewmodel.HistoryViewModel
 import net.tracenet.app.viewmodel.IpIntelViewModel
 import net.tracenet.app.viewmodel.LogViewModel
 import net.tracenet.app.viewmodel.NetReconViewModel
+import net.tracenet.app.viewmodel.OsintHubViewModel
 import net.tracenet.app.viewmodel.PipelineViewModel
 import net.tracenet.app.viewmodel.RegistryViewModel
 import net.tracenet.app.viewmodel.ResultViewModel
@@ -75,9 +77,10 @@ import net.tracenet.app.viewmodel.TraceViewModel
 @Serializable object SettingsRoute
 @Serializable object ConsentRoute
 @Serializable object PaywallRoute
-@Serializable object NetReconRoute
+@Serializable data class NetReconRoute(val initialDomain: String = "")
 @Serializable object BatchScanRoute
 @Serializable object CliConsoleRoute
+@Serializable object OsintHubRoute
 
 @Composable
 fun TraceNavGraph() {
@@ -127,6 +130,7 @@ fun TraceNavGraph() {
         dest?.hasRoute<NetReconRoute>() == true -> stringResource(R.string.screen_net_recon)
         dest?.hasRoute<BatchScanRoute>() == true -> stringResource(R.string.screen_batch_scan)
         dest?.hasRoute<CliConsoleRoute>() == true -> stringResource(R.string.screen_cli)
+        dest?.hasRoute<OsintHubRoute>() == true -> stringResource(R.string.screen_osint_hub)
         else -> "boot"
     }
 
@@ -136,7 +140,7 @@ fun TraceNavGraph() {
 
     TerminalShellOverlay {
         Scaffold(
-            containerColor = colors.bgRoot,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
                 if (!isBoot) {
                     TerminalHeaderBar(
@@ -233,9 +237,10 @@ fun TraceNavGraph() {
                             onOpenIpIntel = { navController.navigate(IpIntelRoute()) },
                             onOpenCall = { navController.navigate(CallRoute()) },
                             onOpenPaywall = { navController.navigate(PaywallRoute) },
-                            onOpenNetRecon = { navController.navigate(NetReconRoute) },
+                            onOpenNetRecon = { navController.navigate(NetReconRoute()) },
                             onOpenBatchScan = { navController.navigate(BatchScanRoute) },
-                            onOpenCliShell = { navController.navigate(CliConsoleRoute) }
+                            onOpenCliShell = { navController.navigate(CliConsoleRoute) },
+                            onOpenOsintHub = { navController.navigate(OsintHubRoute) }
                         )
                     }
 
@@ -413,13 +418,46 @@ fun TraceNavGraph() {
                         )
                     }
 
-                    composable<NetReconRoute> {
+                    composable<NetReconRoute> { entry ->
+                        val args = entry.toRoute<NetReconRoute>()
                         val reconVm: NetReconViewModel = hiltViewModel()
                         val reconState by reconVm.uiState.collectAsStateWithLifecycle()
+                        LaunchedEffect(args.initialDomain) {
+                            if (args.initialDomain.isNotBlank()) reconVm.runProbe(args.initialDomain)
+                        }
                         NetReconScreen(
                             uiState = reconState,
                             onDomainChanged = reconVm::onDomainChanged,
                             onRunProbe = reconVm::runProbe
+                        )
+                    }
+
+                    composable<OsintHubRoute> {
+                        val osintVm: OsintHubViewModel = hiltViewModel()
+                        val osintState by osintVm.uiState.collectAsStateWithLifecycle()
+                        OsintHubScreen(
+                            uiState = osintState,
+                            onSelectTab = osintVm::selectTab,
+                            onEmailChanged = osintVm::onEmailChanged,
+                            onRunEmail = osintVm::runEmailOsint,
+                            onHandleChanged = osintVm::onHandleChanged,
+                            onRunHandle = osintVm::runHandleOsint,
+                            onDomainChanged = osintVm::onDomainChanged,
+                            onRunDomain = osintVm::runSubdomainArchive,
+                            onInspectSubdomain = { host -> navController.navigate(NetReconRoute(initialDomain = host)) },
+                            onIocChanged = osintVm::onIocChanged,
+                            onDefang = osintVm::defangIoc,
+                            onRefang = osintVm::refangIoc,
+                            onHash = osintVm::hashIoc,
+                            onExtractIocs = osintVm::extractIocs,
+                            onEncodeB64 = osintVm::encodeBase64,
+                            onDecodeB64 = osintVm::decodeBase64,
+                            onEncodeUrl = osintVm::encodeUrl,
+                            onDecodeUrl = osintVm::decodeUrl,
+                            onInspectImage = osintVm::inspectImage,
+                            onLookalikeChanged = osintVm::onLookalikeChanged,
+                            onGenerateLookalikes = osintVm::generateLookalikes,
+                            onProbeLookalikeDns = osintVm::probeLookalikeDns
                         )
                     }
 

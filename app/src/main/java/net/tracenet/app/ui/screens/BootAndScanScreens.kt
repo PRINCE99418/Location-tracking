@@ -34,9 +34,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -99,7 +102,7 @@ fun BootGateScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.bgRoot)
+            .background(Color.Transparent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -110,11 +113,6 @@ fun BootGateScreen(
             }
             .testTag("boot_gate_root")
     ) {
-        MatrixRainLayer(
-            modifier = Modifier.fillMaxSize(),
-            colorArgb = colors.primary.copy(alpha = 0.15f).toArgb()
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -123,13 +121,9 @@ fun BootGateScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(
-                    text = "TRACENET OS // KALI-RECON KERNEL 6.1",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.primary
-                )
-                Spacer(modifier = Modifier.height(14.dp))
+            net.tracenet.app.ui.components.TerminalPanel(
+                title = "TRACENET // FROST GLASS KERNEL 6.1"
+            ) {
                 Text(
                     text = fullScript.take(typedCharCount),
                     style = MaterialTheme.typography.bodyMedium,
@@ -213,6 +207,7 @@ fun ScanScreen(
     onOpenNetRecon: () -> Unit = {},
     onOpenBatchScan: () -> Unit = {},
     onOpenCliShell: () -> Unit = {},
+    onOpenOsintHub: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
@@ -246,8 +241,9 @@ fun ScanScreen(
                         Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .background(if (selected) colors.primary.copy(alpha = 0.16f) else colors.bgRoot)
-                                .border(1.dp, if (selected) colors.primary else colors.border)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) colors.primary.copy(alpha = 0.22f) else colors.glassDeep.copy(alpha = 0.6f))
+                                .border(1.dp, if (selected) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.45f), RoundedCornerShape(50))
                                 .clickable { onCountrySelected(country) }
                                 .padding(horizontal = 10.dp, vertical = 10.dp)
                                 .testTag("country_chip_${country.iso}")
@@ -306,9 +302,10 @@ fun ScanScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(colors.bgRoot)
-                            .border(1.dp, colors.primaryDim)
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.glassDeep.copy(alpha = 0.66f))
+                            .border(1.dp, colors.primaryDim.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
                             text = "> PARSED: ${liveParse.e164} // ${liveParse.countryIso} // ${liveParse.approxCarrier}",
@@ -339,10 +336,11 @@ fun ScanScreen(
         item {
             TerminalPanel(title = "TACTICAL MODULE MATRIX") {
                 val matrixRows = listOf(
-                    Triple(stringResource(R.string.scan_quick_recon), colors.primary, "quick_recon_button") to onOpenNetRecon,
+                    Triple(stringResource(R.string.scan_quick_osint), colors.primary, "quick_osint_button") to onOpenOsintHub,
+                    Triple(stringResource(R.string.scan_quick_recon), colors.info, "quick_recon_button") to onOpenNetRecon,
                     Triple(stringResource(R.string.scan_quick_batch), colors.warn, "quick_batch_button") to onOpenBatchScan,
                     Triple(stringResource(R.string.scan_quick_cli), colors.info, "quick_cli_button") to onOpenCliShell,
-                    Triple(stringResource(R.string.scan_quick_ip), colors.info, "quick_ip_button") to onOpenIpIntel,
+                    Triple(stringResource(R.string.scan_quick_ip), colors.primary, "quick_ip_button") to onOpenIpIntel,
                     Triple(stringResource(R.string.scan_quick_call), colors.primary, "quick_call_button") to onOpenCall,
                     Triple(stringResource(R.string.scan_quick_history), colors.text, "quick_history_button") to onOpenHistory,
                     Triple(stringResource(R.string.scan_quick_registry), colors.warn, "quick_registry_button") to onOpenRegistry,

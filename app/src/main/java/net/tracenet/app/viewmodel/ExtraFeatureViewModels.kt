@@ -261,6 +261,10 @@ class CliConsoleViewModel @Inject constructor(
     private val httpAdapter: GenericHttpAdapter,
     private val lookupRepository: LookupRepository,
     private val netReconEngine: NetReconEngine,
+    private val emailOsintEngine: net.tracenet.app.domain.EmailOsintEngine,
+    private val handleOsintEngine: net.tracenet.app.domain.HandleOsintEngine,
+    private val subdomainArchiveEngine: net.tracenet.app.domain.SubdomainArchiveEngine,
+    private val lookalikeDomainEngine: net.tracenet.app.domain.LookalikeDomainEngine,
     private val auditLogRepository: AuditLogRepository
 ) : ViewModel() {
 
@@ -270,8 +274,8 @@ class CliConsoleViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(
         CliConsoleUiState(
             lines = listOf(
-                CliLine(nextId(), "TRACENET INTERACTIVE SHELL v1.0 // TYPE 'help'", CliLineTone.PRIMARY),
-                CliLine(nextId(), "READY: scan | geoip | dns | cnic | registry | history | clear", CliLineTone.INFO)
+                CliLine(nextId(), "TRACENET INTERACTIVE SHELL v2.1 // TYPE 'help'", CliLineTone.PRIMARY),
+                CliLine(nextId(), "READY: scan | geoip | dns | ptr | lookalike | email | sub | user | hash | b64enc | urlenc", CliLineTone.INFO)
             )
         )
     )
@@ -312,8 +316,20 @@ class CliConsoleViewModel @Inject constructor(
             append("  scan <phone>    - Normalize E.164, infer carrier & risk index", CliLineTone.INFO)
             append("  geoip <ip>      - Live GeoIP + ASN lookup via active adapter", CliLineTone.INFO)
             append("  dns <domain>    - Live DNS-over-HTTPS query (A/AAAA/MX/TXT/NS)", CliLineTone.INFO)
+            append("  ptr <ipv4>      - Reverse DNS PTR lookup via DoH", CliLineTone.INFO)
+            append("  lookalike <dom> - Generate typosquat/lookalike domain variants", CliLineTone.INFO)
+            append("  email <addr>    - MX / SPF / DMARC & Gravatar public OSINT", CliLineTone.INFO)
+            append("  sub <domain>    - Passive CT subdomains (crt.sh) & Wayback", CliLineTone.INFO)
+            append("  user <handle>   - Public handle lookup (GitHub/HN/GitLab/...)", CliLineTone.INFO)
+            append("  hash <text>     - Offline MD5 / SHA-1 / SHA-256 generator", CliLineTone.INFO)
+            append("  defang <url|ip> - Safe defang for sharing IOC indicators", CliLineTone.INFO)
+            append("  ioc <text>      - Extract IPs, URLs, emails, hashes & CVEs", CliLineTone.INFO)
+            append("  b64enc <text>   - Offline Base64 encode", CliLineTone.INFO)
+            append("  b64dec <b64>    - Offline Base64 decode", CliLineTone.INFO)
+            append("  urlenc <text>   - Offline URL encode", CliLineTone.INFO)
+            append("  urldec <text>   - Offline URL decode", CliLineTone.INFO)
             append("  cnic <13digits> - Validate Pakistan CNIC checksum & province", CliLineTone.INFO)
-            append("  registry        - List adapter counts (READY / NO_KEY / DISABLED)", CliLineTone.INFO)
+            append("  registry        - List adapter counts (READY / NO_KEY)", CliLineTone.INFO)
             append("  history         - Show latest 5 lookups from SQLCipher DB", CliLineTone.INFO)
             append("  clear           - Clear console output", CliLineTone.INFO)
             return
@@ -391,6 +407,156 @@ class CliConsoleViewModel @Inject constructor(
                             }
                         }
                     }
+                }
+
+                "ptr" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: ptr 8.8.8.8", CliLineTone.DANGER)
+                    } else {
+                        val arpa = net.tracenet.app.domain.SecurityHeaderGrader.reverseIpv4ForPtr(arg)
+                        if (arpa == null) {
+                            append("> ERR: INVALID IPV4 ADDRESS", CliLineTone.DANGER)
+                        } else {
+                            append("  QUERY    : $arpa", CliLineTone.INFO)
+                            val ptrs = netReconEngine.queryPtr(arg)
+                            if (ptrs.isEmpty()) {
+                                append("> NO PTR RECORD FOUND OR OFFLINE", CliLineTone.WARN)
+                            } else {
+                                ptrs.forEach { host ->
+                                    append("  [PTR] $host", CliLineTone.PRIMARY)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                "lookalike" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: lookalike github.com", CliLineTone.DANGER)
+                    } else {
+                        val variants = lookalikeDomainEngine.generateVariants(arg, limit = 12)
+                        if (variants.isEmpty()) {
+                            append("> ERR: ENTER A VALID DOMAIN", CliLineTone.DANGER)
+                        } else {
+                            append("  VARIANTS : ${variants.size} GENERATED", CliLineTone.INFO)
+                            variants.forEach { v ->
+                                append("  [${v.technique}] ${v.domain}", CliLineTone.PRIMARY)
+                            }
+                        }
+                    }
+                }
+
+                "email" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: email user@example.com", CliLineTone.DANGER)
+                    } else {
+                        val report = emailOsintEngine.inspect(arg)
+                        if (report.error != null) {
+                            append(report.error, CliLineTone.DANGER)
+                        } else {
+                            append("  PROVIDER : ${report.providerType}", CliLineTone.INFO)
+                            append("  AUTH     : ${report.authGrade} (MX=${report.mxRecords.size})", CliLineTone.PRIMARY)
+                            if (report.spfRecord.isNotBlank()) append("  SPF      : ${report.spfRecord.take(80)}")
+                            if (report.dmarcRecord.isNotBlank()) append("  DMARC    : ${report.dmarcRecord.take(80)}")
+                            append(
+                                "  GRAVATAR : ${if (report.gravatarFound) "FOUND (${report.gravatarName})" else "NOT_FOUND"}",
+                                if (report.gravatarFound) CliLineTone.PRIMARY else CliLineTone.NORMAL
+                            )
+                        }
+                    }
+                }
+
+                "sub" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: sub example.com", CliLineTone.DANGER)
+                    } else {
+                        val report = subdomainArchiveEngine.discover(arg)
+                        if (report.error != null) {
+                            append(report.error, CliLineTone.DANGER)
+                        } else {
+                            append("  CT HOSTS : ${report.subdomains.size} FOUND", CliLineTone.INFO)
+                            report.subdomains.take(12).forEach { host ->
+                                append("  - $host", CliLineTone.PRIMARY)
+                            }
+                            if (report.waybackAvailable) {
+                                append("  WAYBACK  : ${report.waybackTimestamp} -> ${report.waybackUrl}", CliLineTone.INFO)
+                            }
+                        }
+                    }
+                }
+
+                "user" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: user octocat", CliLineTone.DANGER)
+                    } else {
+                        val results = handleOsintEngine.search(arg)
+                        if (results.isEmpty()) {
+                            append("> ERR: INVALID HANDLE", CliLineTone.DANGER)
+                        } else {
+                            results.forEach { r ->
+                                val tone = when (r.status) {
+                                    "FOUND" -> CliLineTone.PRIMARY
+                                    "BLOCKED" -> CliLineTone.WARN
+                                    else -> CliLineTone.NORMAL
+                                }
+                                append("  [${r.status}] ${r.platform}: ${r.displayName.ifBlank { r.profileUrl }}", tone)
+                            }
+                        }
+                    }
+                }
+
+                "hash" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: hash <text>", CliLineTone.DANGER)
+                    } else {
+                        val h = net.tracenet.app.domain.IocToolkit.computeHashes(arg)
+                        append("  MD5      : ${h.md5}", CliLineTone.PRIMARY)
+                        append("  SHA-1    : ${h.sha1}", CliLineTone.INFO)
+                        append("  SHA-256  : ${h.sha256}", CliLineTone.PRIMARY)
+                    }
+                }
+
+                "defang" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: defang https://example.com", CliLineTone.DANGER)
+                    } else {
+                        append("  > ${net.tracenet.app.domain.IocToolkit.defang(arg)}", CliLineTone.PRIMARY)
+                    }
+                }
+
+                "ioc" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: ioc <raw log text>", CliLineTone.DANGER)
+                    } else {
+                        val ex = net.tracenet.app.domain.IocToolkit.extractIocs(arg)
+                        append("  EXTRACTED: ${ex.totalCount} IOC(S)", CliLineTone.INFO)
+                        if (ex.ipv4s.isNotEmpty()) append("  IPS      : ${ex.ipv4s.joinToString()}", CliLineTone.PRIMARY)
+                        if (ex.emails.isNotEmpty()) append("  EMAILS   : ${ex.emails.joinToString()}", CliLineTone.PRIMARY)
+                        if (ex.urls.isNotEmpty()) append("  URLS     : ${ex.urls.joinToString()}", CliLineTone.WARN)
+                        if (ex.hashes.isNotEmpty()) append("  HASHES   : ${ex.hashes.joinToString()}", CliLineTone.PRIMARY)
+                        if (ex.cves.isNotEmpty()) append("  CVES     : ${ex.cves.joinToString()}", CliLineTone.DANGER)
+                        if (ex.domains.isNotEmpty()) append("  DOMAINS  : ${ex.domains.joinToString()}")
+                    }
+                }
+
+                "b64enc" -> {
+                    if (arg.isBlank()) append("> ERR: USAGE: b64enc <text>", CliLineTone.DANGER)
+                    else append("  > ${net.tracenet.app.domain.IocToolkit.encodeBase64(arg)}", CliLineTone.PRIMARY)
+                }
+
+                "b64dec" -> {
+                    if (arg.isBlank()) append("> ERR: USAGE: b64dec <base64>", CliLineTone.DANGER)
+                    else append("  > ${net.tracenet.app.domain.IocToolkit.decodeBase64(arg)}", CliLineTone.PRIMARY)
+                }
+
+                "urlenc" -> {
+                    if (arg.isBlank()) append("> ERR: USAGE: urlenc <text>", CliLineTone.DANGER)
+                    else append("  > ${net.tracenet.app.domain.IocToolkit.encodeUrl(arg)}", CliLineTone.PRIMARY)
+                }
+
+                "urldec" -> {
+                    if (arg.isBlank()) append("> ERR: USAGE: urldec <text>", CliLineTone.DANGER)
+                    else append("  > ${net.tracenet.app.domain.IocToolkit.decodeUrl(arg)}", CliLineTone.PRIMARY)
                 }
 
                 "cnic" -> {

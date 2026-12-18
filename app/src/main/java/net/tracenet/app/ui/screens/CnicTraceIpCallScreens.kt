@@ -36,8 +36,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -314,8 +316,9 @@ fun TraceLiveScreen(
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
-                            .background(if (!uiState.modeLive) colors.primary.copy(alpha = 0.14f) else colors.bgRoot)
-                            .border(1.dp, if (!uiState.modeLive) colors.primary else colors.border)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (!uiState.modeLive) colors.primary.copy(alpha = 0.24f) else colors.glassDeep.copy(alpha = 0.58f))
+                            .border(1.dp, if (!uiState.modeLive) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                             .clickable { onToggleLiveMode(false) }
                             .padding(10.dp),
                         contentAlignment = Alignment.Center
@@ -323,15 +326,16 @@ fun TraceLiveScreen(
                         Text(
                             text = stringResource(R.string.trace_mode_oneshot),
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (!uiState.modeLive) colors.primary else colors.textMuted
+                            color = if (!uiState.modeLive) colors.glassHighlight else colors.textMuted
                         )
                     }
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
-                            .background(if (uiState.modeLive) colors.primary.copy(alpha = 0.14f) else colors.bgRoot)
-                            .border(1.dp, if (uiState.modeLive) colors.primary else colors.border)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (uiState.modeLive) colors.primary.copy(alpha = 0.24f) else colors.glassDeep.copy(alpha = 0.58f))
+                            .border(1.dp, if (uiState.modeLive) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                             .clickable { onToggleLiveMode(true) }
                             .padding(10.dp),
                         contentAlignment = Alignment.Center
@@ -339,7 +343,7 @@ fun TraceLiveScreen(
                         Text(
                             text = stringResource(R.string.trace_mode_live),
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (uiState.modeLive) colors.primary else colors.textMuted
+                            color = if (uiState.modeLive) colors.glassHighlight else colors.textMuted
                         )
                     }
                 }

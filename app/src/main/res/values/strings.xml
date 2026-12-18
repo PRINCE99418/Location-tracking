@@ -222,4 +222,24 @@
     <string name="batch_run_btn">[ RUN BATCH ]</string>
     <string name="cli_input_label">COMMAND INPUT</string>
     <string name="cli_exec_btn">[ EXEC ]</string>
+
+    <!-- OSINT Hub -->
+    <string name="screen_osint_hub">osint_hub</string>
+    <string name="scan_quick_osint">[ OSINT HUB ]</string>
+    <string name="osint_tab_email">EMAIL</string>
+    <string name="osint_tab_handle">HANDLE</string>
+    <string name="osint_tab_sub">CT/WB</string>
+    <string name="osint_tab_ioc">IOC LAB</string>
+    <string name="osint_email_label">TARGET EMAIL ADDRESS</string>
+    <string name="osint_email_btn">[ AUDIT SPF / DMARC / GRAVATAR ]</string>
+    <string name="osint_handle_label">PUBLIC USERNAME / HANDLE</string>
+    <string name="osint_handle_btn">[ SEARCH PUBLIC HANDLES ]</string>
+    <string name="osint_sub_btn">[ DISCOVER CT SUBDOMAINS ]</string>
+    <string name="osint_ioc_label">INDICATOR / RAW LOG / PAYLOAD</string>
+    <string name="osint_tab_exif">EXIF</string>
+    <string name="osint_tab_lookalike">LOOKALIKE</string>
+    <string name="osint_exif_pick_btn">[ PICK IMAGE TO INSPECT ]</string>
+    <string name="osint_lookalike_label">TARGET BRAND / DOMAIN</string>
+    <string name="osint_lookalike_gen_btn">[ GENERATE ]</string>
+    <string name="osint_lookalike_dns_btn">[ CHECK DNS ]</string>
 </resources>

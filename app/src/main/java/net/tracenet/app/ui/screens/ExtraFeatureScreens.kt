@@ -28,8 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -98,8 +100,9 @@ fun NetReconScreen(
                         Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .background(colors.bgRoot)
-                                .border(1.dp, colors.border)
+                                .clip(RoundedCornerShape(50))
+                                .background(colors.glassDeep.copy(alpha = 0.65f))
+                                .border(1.dp, colors.border.copy(alpha = 0.45f), RoundedCornerShape(50))
                                 .clickable { onRunProbe(sample) }
                                 .padding(horizontal = 10.dp, vertical = 10.dp)
                                 .testTag("recon_preset_$sample")
@@ -162,6 +165,49 @@ fun NetReconScreen(
                         TerminalResultRow(key = "EXPIRY", value = tls.certExpiry)
                         if (tls.error != null) {
                             TerminalErrorBlock(message = "> TLS ERR: ${tls.error}")
+                        }
+                    }
+                }
+            }
+
+            val headersAudit = tls?.headersAudit
+            if (headersAudit != null) {
+                item {
+                    val gradeTone = when (headersAudit.grade) {
+                        "A", "B" -> ChipTone.FOUND
+                        "C" -> ChipTone.INFO
+                        "D" -> ChipTone.WARN
+                        else -> ChipTone.LIMIT
+                    }
+                    TerminalPanel(title = "HTTP SECURITY HEADERS AUDIT") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            StatusChip(label = "GRADE: ${headersAudit.grade}", tone = gradeTone)
+                            Text(
+                                text = "SCORE: ${headersAudit.score}/100 (${headersAudit.present.size}/6)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textMuted
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        headersAudit.present.forEach { (hdr, value) ->
+                            TerminalResultRow(key = "[OK] $hdr", value = value)
+                        }
+                        headersAudit.missing.forEach { hdr ->
+                            TerminalResultRow(key = "[MISS] $hdr", value = "NOT SET")
+                        }
+                    }
+                }
+            }
+
+            if (report.ptrRecords.isNotEmpty()) {
+                item {
+                    TerminalPanel(title = "REVERSE DNS (PTR RECORDS)") {
+                        report.ptrRecords.forEach { ptr ->
+                            TerminalResultRow(key = "PTR", value = ptr)
                         }
                     }
                 }
@@ -250,8 +296,9 @@ fun BatchScanScreen(
                         Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .background(if (selected) colors.primary.copy(alpha = 0.16f) else colors.bgRoot)
-                                .border(1.dp, if (selected) colors.primary else colors.border)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) colors.primary.copy(alpha = 0.22f) else colors.glassDeep.copy(alpha = 0.6f))
+                                .border(1.dp, if (selected) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.45f), RoundedCornerShape(50))
                                 .clickable { onDefaultCountryChanged(country.dialCode) }
                                 .padding(horizontal = 10.dp, vertical = 10.dp)
                         ) {
@@ -375,18 +422,25 @@ fun CliConsoleScreen(
         ) {
             listOf(
                 "help",
+                "ptr 8.8.8.8",
+                "lookalike github.com",
+                "email security@github.com",
+                "user octocat",
+                "sub example.com",
+                "b64enc tracenet",
+                "hash tracenet",
+                "defang https://evil.test",
                 "geoip 1.1.1.1",
                 "dns cloudflare.com",
-                "scan +923001234567",
                 "registry",
-                "history",
                 "clear"
             ).forEach { cmd ->
                 Box(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .background(colors.bgPanel)
-                        .border(1.dp, colors.border)
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.bgPanel.copy(alpha = 0.68f))
+                        .border(1.dp, colors.border.copy(alpha = 0.45f), RoundedCornerShape(50))
                         .clickable { onApplyQuickCommand(cmd) }
                         .padding(horizontal = 8.dp, vertical = 8.dp)
                         .testTag("cli_preset_$cmd")

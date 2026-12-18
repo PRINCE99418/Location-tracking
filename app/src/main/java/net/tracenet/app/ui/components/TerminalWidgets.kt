@@ -8,7 +8,6 @@ import android.os.VibratorManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,8 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +63,7 @@ fun triggerTerminalHaptic(context: Context) {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
-        vibrator?.vibrate(VibrationEffect.createOneShot(60L, VibrationEffect.DEFAULT_AMPLITUDE))
+        vibrator?.vibrate(VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE))
     }
 }
 
@@ -75,38 +75,43 @@ fun TerminalPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalTraceColors.current
-    val bg = backgroundColor ?: colors.bgPanel
-    val bracketColor = colors.primary.copy(alpha = 0.30f)
+    val shape = RoundedCornerShape(22.dp)
+    val bgBrush = if (backgroundColor != null) {
+        Brush.verticalGradient(listOf(backgroundColor.copy(alpha = 0.85f), backgroundColor.copy(alpha = 0.72f)))
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                colors.bgElevated.copy(alpha = 0.62f),
+                colors.bgPanel.copy(alpha = 0.56f),
+                colors.glassDeep.copy(alpha = 0.68f)
+            )
+        )
+    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(bg)
-            .border(1.dp, colors.border)
-            .drawBehind {
-                val len = 10.dp.toPx()
-                val stroke = 1.5.dp.toPx()
-                // Top-left L
-                drawLine(bracketColor, Offset(0f, 0f), Offset(len, 0f), stroke)
-                drawLine(bracketColor, Offset(0f, 0f), Offset(0f, len), stroke)
-                // Top-right L
-                drawLine(bracketColor, Offset(size.width - len, 0f), Offset(size.width, 0f), stroke)
-                drawLine(bracketColor, Offset(size.width, 0f), Offset(size.width, len), stroke)
-                // Bottom-left L
-                drawLine(bracketColor, Offset(0f, size.height), Offset(len, size.height), stroke)
-                drawLine(bracketColor, Offset(0f, size.height - len), Offset(0f, size.height), stroke)
-                // Bottom-right L
-                drawLine(bracketColor, Offset(size.width - len, size.height), Offset(size.width, size.height), stroke)
-                drawLine(bracketColor, Offset(size.width, size.height - len), Offset(size.width, size.height), stroke)
-            }
-            .padding(12.dp)
+            .clip(shape)
+            .background(bgBrush)
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        colors.glassHighlight.copy(alpha = 0.42f),
+                        colors.border.copy(alpha = 0.34f),
+                        colors.primary.copy(alpha = 0.22f)
+                    )
+                ),
+                shape = shape
+            )
+            .padding(14.dp)
     ) {
         if (title != null) {
             Text(
                 text = title.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = colors.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 10.dp)
             )
         }
         content()
@@ -127,25 +132,43 @@ fun TerminalButton(
     val baseAccent = accentColor ?: colors.primary
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val shape = RoundedCornerShape(18.dp)
 
-    val fill = when {
-        !enabled -> colors.bgElevated
-        isPressed -> baseAccent
-        else -> baseAccent.copy(alpha = 0.12f)
+    val fillBrush = when {
+        !enabled -> Brush.verticalGradient(
+            listOf(colors.bgElevated.copy(alpha = 0.30f), colors.glassDeep.copy(alpha = 0.30f))
+        )
+        isPressed -> Brush.verticalGradient(
+            listOf(baseAccent.copy(alpha = 0.95f), baseAccent.copy(alpha = 0.80f))
+        )
+        else -> Brush.verticalGradient(
+            listOf(baseAccent.copy(alpha = 0.26f), baseAccent.copy(alpha = 0.14f))
+        )
     }
     val textColor = when {
         !enabled -> colors.textMuted
         isPressed -> colors.onPrimaryInverted
-        else -> baseAccent
+        else -> colors.glassHighlight
     }
-    val borderColor = if (enabled) baseAccent.copy(alpha = 0.55f) else colors.border
+    val borderBrush = if (enabled) {
+        Brush.verticalGradient(
+            listOf(
+                colors.glassHighlight.copy(alpha = 0.55f),
+                baseAccent.copy(alpha = 0.45f)
+            )
+        )
+    } else {
+        Brush.verticalGradient(listOf(colors.border.copy(alpha = 0.25f), colors.border.copy(alpha = 0.25f)))
+    }
+    val cleanLabel = label.removePrefix("[").removeSuffix("]").trim()
 
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .height(48.dp)
-            .background(fill)
-            .border(1.dp, borderColor)
+            .clip(shape)
+            .background(fillBrush)
+            .border(1.dp, borderBrush, shape)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -159,7 +182,7 @@ fun TerminalButton(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = label.uppercase(),
+            text = cleanLabel.uppercase(),
             style = MaterialTheme.typography.labelLarge,
             color = textColor,
             maxLines = 1,
@@ -183,25 +206,36 @@ fun TerminalInputField(
     testTag: String? = null
 ) {
     val colors = LocalTraceColors.current
+    val shape = RoundedCornerShape(16.dp)
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = colors.textMuted,
-            modifier = Modifier.padding(bottom = 4.dp)
+            modifier = Modifier.padding(start = 4.dp, bottom = 5.dp)
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(colors.bgRoot)
-                .border(1.dp, colors.border)
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .clip(shape)
+                .background(colors.glassDeep.copy(alpha = 0.72f))
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            colors.glassHighlight.copy(alpha = 0.28f),
+                            colors.border.copy(alpha = 0.45f)
+                        )
+                    ),
+                    shape = shape
+                )
+                .padding(horizontal = 14.dp, vertical = 13.dp)
         ) {
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textMuted.copy(alpha = 0.6f)
+                    color = colors.textMuted.copy(alpha = 0.65f)
                 )
             }
             BasicTextField(
@@ -231,25 +265,49 @@ fun AsciiProgressBar(
 ) {
     val colors = LocalTraceColors.current
     val clamped = progress.coerceIn(0f, 1f)
-    val filled = (clamped * widthChars).roundToInt().coerceIn(0, widthChars)
-    val empty = widthChars - filled
     val pct = (clamped * 100).roundToInt()
-    val bar = "[" + "█".repeat(filled) + "░".repeat(empty) + "] $pct%"
+    val trackShape = RoundedCornerShape(50)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        if (label != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = label.uppercase(),
+                text = label?.uppercase() ?: "PROGRESS",
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textMuted
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "$pct%",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.primary
+            )
         }
-        Text(
-            text = bar,
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.primary
-        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(trackShape)
+                .background(colors.glassDeep.copy(alpha = 0.78f))
+                .border(0.5.dp, colors.border.copy(alpha = 0.4f), trackShape)
+        ) {
+            if (clamped > 0f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(clamped)
+                        .height(8.dp)
+                        .clip(trackShape)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(colors.glowBlue, colors.primary, colors.glassHighlight)
+                            )
+                        )
+                )
+            }
+        }
     }
 }
 
@@ -271,16 +329,18 @@ fun StatusChip(
         ChipTone.NO_KEY, ChipTone.INFO -> colors.info
         ChipTone.LIMIT, ChipTone.TIMEOUT, ChipTone.INVALID -> colors.danger
     }
-    val formatted = if (label.startsWith("[")) label.uppercase() else "[ ${label.uppercase()} ]"
+    val shape = RoundedCornerShape(50)
+    val formatted = label.removePrefix("[").removeSuffix("]").trim().uppercase()
     Box(
         modifier = modifier
-            .background(chipColor.copy(alpha = 0.12f))
-            .border(1.dp, chipColor.copy(alpha = 0.6f))
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .clip(shape)
+            .background(chipColor.copy(alpha = 0.16f))
+            .border(1.dp, chipColor.copy(alpha = 0.48f), shape)
+            .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
         Text(
             text = formatted,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
             color = chipColor,
             maxLines = 1
         )
@@ -296,7 +356,7 @@ fun ConfidenceBlocks(
     val activeBlocks = (confidence.coerceIn(0f, 1f) * 5f).roundToInt().coerceIn(0, 5)
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         repeat(5) { idx ->
@@ -305,7 +365,8 @@ fun ConfidenceBlocks(
                 modifier = Modifier
                     .width(6.dp)
                     .height(10.dp)
-                    .background(if (filled) colors.primary else colors.border)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(if (filled) colors.primary else colors.border.copy(alpha = 0.3f))
             )
         }
     }
@@ -326,7 +387,7 @@ fun TerminalResultRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "> ",
+            text = "• ",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.primary
         )
@@ -356,12 +417,14 @@ fun TerminalErrorBlock(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.danger.copy(alpha = 0.12f))
-            .border(1.dp, colors.danger)
-            .padding(10.dp)
+            .clip(shape)
+            .background(colors.danger.copy(alpha = 0.14f))
+            .border(1.dp, colors.danger.copy(alpha = 0.52f), shape)
+            .padding(12.dp)
     ) {
         Text(
             text = message,
@@ -381,23 +444,23 @@ fun TerminalEmptyState(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp),
+                .padding(vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "┌──────────────────────────┐\n│   [ 0x00 : BUFFER NIL ]  │\n└──────────────────────────┘",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.primaryDim
+                text = "◈",
+                style = MaterialTheme.typography.displayLarge,
+                color = colors.primary.copy(alpha = 0.72f)
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = stringResource(R.string.no_data_in_buffer),
+                text = stringResource(R.string.no_data_in_buffer).removePrefix(">").trim(),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = hint,
+                text = hint.removePrefix(">").trim(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted
             )
@@ -422,7 +485,7 @@ fun TypewriterHeadline(
     Text(
         text = text.take(visibleCount),
         style = MaterialTheme.typography.headlineMedium,
-        color = colors.primary,
+        color = colors.glassHighlight,
         modifier = modifier
     )
 }
@@ -436,6 +499,7 @@ fun TerminalModalSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalTraceColors.current
+    val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically { it },
@@ -444,7 +508,7 @@ fun TerminalModalSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.bgRoot.copy(alpha = 0.85f))
+                .background(colors.bgRoot.copy(alpha = 0.78f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -455,21 +519,47 @@ fun TerminalModalSheet(
             Column(
                 modifier = modifier
                     .fillMaxWidth()
-                    .background(colors.bgElevated)
-                    .border(1.dp, colors.primary)
+                    .clip(sheetShape)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                colors.bgElevated.copy(alpha = 0.94f),
+                                colors.bgPanel.copy(alpha = 0.96f)
+                            )
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                colors.glassHighlight.copy(alpha = 0.55f),
+                                colors.border.copy(alpha = 0.35f)
+                            )
+                        ),
+                        shape = sheetShape
+                    )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClick = {}
                     )
-                    .padding(14.dp)
+                    .padding(18.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(44.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.glassHighlight.copy(alpha = 0.35f))
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "════════════════════════════════════════\n// ${title.uppercase()}\n────────────────────────────────────────",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = colors.primary
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 content()
             }
         }

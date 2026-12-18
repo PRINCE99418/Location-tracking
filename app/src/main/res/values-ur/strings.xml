@@ -201,4 +201,22 @@
     <string name="batch_run_btn">[ بیچ چلائیں ]</string>
     <string name="cli_input_label">کمانڈ ان پٹ</string>
     <string name="cli_exec_btn">[ چلائیں ]</string>
+    <string name="screen_osint_hub">osint_hub</string>
+    <string name="scan_quick_osint">[ OSINT ہب ]</string>
+    <string name="osint_tab_email">ای میل</string>
+    <string name="osint_tab_handle">ہینڈل</string>
+    <string name="osint_tab_sub">CT/WB</string>
+    <string name="osint_tab_ioc">IOC لیب</string>
+    <string name="osint_email_label">ہدف ای میل ایڈریس</string>
+    <string name="osint_email_btn">[ SPF / DMARC / GRAVATAR جانچیں ]</string>
+    <string name="osint_handle_label">عوامی صارف نام / ہینڈل</string>
+    <string name="osint_handle_btn">[ عوامی ہینڈل تلاش کریں ]</string>
+    <string name="osint_sub_btn">[ CT سب ڈومین تلاش کریں ]</string>
+    <string name="osint_ioc_label">انڈیکیٹر / را لاگ / پے لوڈ</string>
+    <string name="osint_tab_exif">EXIF</string>
+    <string name="osint_tab_lookalike">ہم شکل</string>
+    <string name="osint_exif_pick_btn">[ جانچنے کے لیے تصویر منتخب کریں ]</string>
+    <string name="osint_lookalike_label">ہدف برانڈ / ڈومین</string>
+    <string name="osint_lookalike_gen_btn">[ بنائیں ]</string>
+    <string name="osint_lookalike_dns_btn">[ DNS جانچیں ]</string>
 </resources>

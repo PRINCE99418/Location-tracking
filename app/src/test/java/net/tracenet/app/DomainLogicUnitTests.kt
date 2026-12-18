@@ -113,4 +113,87 @@ class DomainLogicUnitTests {
         val qr = net.tracenet.app.domain.DossierFormatter.formatCompactQrPayload(highRiskLookup, risk)
         assertTrue(qr.startsWith("TRACENET|+14155550199|"))
     }
+
+    @Test
+    fun `ioc toolkit defangs extracts hashes and generates safe portal links`() {
+        val rawUrl = "https://example.com/path"
+        val defanged = net.tracenet.app.domain.IocToolkit.defang(rawUrl)
+        assertEquals("hxxps[://]example[.]com/path", defanged)
+        assertEquals(rawUrl, net.tracenet.app.domain.IocToolkit.refang(defanged))
+
+        val hashes = net.tracenet.app.domain.IocToolkit.computeHashes("tracenet")
+        assertEquals(32, hashes.md5.length)
+        assertEquals(40, hashes.sha1.length)
+        assertEquals(64, hashes.sha256.length)
+        assertEquals(128, hashes.sha512.length)
+        assertEquals("SHA-256", net.tracenet.app.domain.IocToolkit.detectIndicatorType(hashes.sha256))
+        assertEquals("CVE", net.tracenet.app.domain.IocToolkit.detectIndicatorType("CVE-2024-3094"))
+        assertEquals("IPV4", net.tracenet.app.domain.IocToolkit.detectIndicatorType("1[.]1[.]1[.]1"))
+
+        val logSample = "Alert from 8[.]8[.]8[.]8 to admin@example.org citing CVE-2024-12345 and ${hashes.md5} plus https://mal.example/a"
+        val extracted = net.tracenet.app.domain.IocToolkit.extractIocs(logSample)
+        assertTrue(extracted.ipv4s.contains("8.8.8.8"))
+        assertTrue(extracted.emails.contains("admin@example.org"))
+        assertTrue(extracted.cves.contains("CVE-2024-12345"))
+        assertTrue(extracted.hashes.contains(hashes.md5))
+        assertTrue(extracted.urls.contains("https://mal.example/a"))
+
+        val portals = net.tracenet.app.domain.IocToolkit.portalLinksFor("1.1.1.1")
+        assertTrue(portals.all { it.second.startsWith("https://") })
+        assertTrue(portals.any { it.first == "SHODAN" })
+    }
+
+    @Test
+    fun `security header grader scores A through F and reverses valid ipv4 for ptr`() {
+        val fullHeaders = mapOf(
+            "Strict-Transport-Security" to "max-age=31536000",
+            "Content-Security-Policy" to "default-src 'self'",
+            "X-Frame-Options" to "DENY",
+            "X-Content-Type-Options" to "nosniff",
+            "Referrer-Policy" to "no-referrer",
+            "Permissions-Policy" to "geolocation=()"
+        )
+        val gradeA = net.tracenet.app.domain.SecurityHeaderGrader.evaluate(fullHeaders)
+        assertEquals("A", gradeA.grade)
+        assertEquals(100, gradeA.score)
+        assertTrue(gradeA.missing.isEmpty())
+
+        val partial = net.tracenet.app.domain.SecurityHeaderGrader.evaluate(
+            mapOf(
+                "strict-transport-security" to "max-age=300",
+                "x-frame-options" to "SAMEORIGIN",
+                "x-content-type-options" to "nosniff",
+                "referrer-policy" to "strict-origin"
+            )
+        )
+        assertEquals("C", partial.grade)
+        assertEquals(2, partial.missing.size)
+
+        val gradeF = net.tracenet.app.domain.SecurityHeaderGrader.evaluate(emptyMap())
+        assertEquals("F", gradeF.grade)
+        assertEquals(0, gradeF.score)
+
+        assertEquals("8.8.8.8.in-addr.arpa", net.tracenet.app.domain.SecurityHeaderGrader.reverseIpv4ForPtr("8.8.8.8"))
+        assertEquals("1.0.168.192.in-addr.arpa", net.tracenet.app.domain.SecurityHeaderGrader.reverseIpv4ForPtr("192.168.0.1"))
+        assertEquals(null, net.tracenet.app.domain.SecurityHeaderGrader.reverseIpv4ForPtr("999.1.1.1"))
+        assertEquals(null, net.tracenet.app.domain.SecurityHeaderGrader.reverseIpv4ForPtr("example.com"))
+    }
+
+    @Test
+    fun `lookalike engine generates homoglyph omission swap hyphen and tld variants`() {
+        val engine = net.tracenet.app.domain.LookalikeDomainEngine(okhttp3.OkHttpClient())
+        val variants = engine.generateVariants("https://www.github.com/login", limit = 16)
+        assertTrue(variants.isNotEmpty())
+        assertTrue(variants.none { it.domain == "github.com" })
+        val techniques = variants.map { it.technique }.toSet()
+        assertTrue(techniques.contains("HOMOGLYPH"))
+        assertTrue(techniques.contains("OMISSION"))
+        assertTrue(techniques.contains("SWAP"))
+        assertTrue(techniques.contains("TLD_SWAP"))
+        assertTrue(variants.any { it.domain == "g1thub.com" })
+        assertTrue(variants.any { it.domain == "github.net" })
+
+        assertTrue(engine.generateVariants("not a domain").isEmpty())
+        assertTrue(engine.generateVariants("").isEmpty())
+    }
 }

@@ -35,8 +35,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -298,8 +300,9 @@ fun ResultScreen(
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .background(colors.bgRoot)
-                            .border(1.dp, colors.border),
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.glassDeep.copy(alpha = 0.72f))
+                            .border(1.dp, colors.border.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (!wa?.photoUrl.isNullOrBlank()) {

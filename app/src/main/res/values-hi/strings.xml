@@ -201,4 +201,22 @@
     <string name="batch_run_btn">[ बैच चलाएं ]</string>
     <string name="cli_input_label">कमांड इनपुट</string>
     <string name="cli_exec_btn">[ चलाएं ]</string>
+    <string name="screen_osint_hub">osint_hub</string>
+    <string name="scan_quick_osint">[ OSINT हब ]</string>
+    <string name="osint_tab_email">ईमेल</string>
+    <string name="osint_tab_handle">हैंडल</string>
+    <string name="osint_tab_sub">CT/WB</string>
+    <string name="osint_tab_ioc">IOC लैब</string>
+    <string name="osint_email_label">लक्ष्य ईमेल पता</string>
+    <string name="osint_email_btn">[ SPF / DMARC / GRAVATAR जांचें ]</string>
+    <string name="osint_handle_label">सार्वजनिक यूज़रनेम / हैंडल</string>
+    <string name="osint_handle_btn">[ सार्वजनिक हैंडल खोजें ]</string>
+    <string name="osint_sub_btn">[ CT सबडोमेन खोजें ]</string>
+    <string name="osint_ioc_label">इंडिकेटर / रॉ लॉग / पेलोड</string>
+    <string name="osint_tab_exif">EXIF</string>
+    <string name="osint_tab_lookalike">मिलते-जुलते</string>
+    <string name="osint_exif_pick_btn">[ जांचने के लिए छवि चुनें ]</string>
+    <string name="osint_lookalike_label">लक्ष्य ब्रांड / डोमेन</string>
+    <string name="osint_lookalike_gen_btn">[ बनाएँ ]</string>
+    <string name="osint_lookalike_dns_btn">[ DNS जांचें ]</string>
 </resources>

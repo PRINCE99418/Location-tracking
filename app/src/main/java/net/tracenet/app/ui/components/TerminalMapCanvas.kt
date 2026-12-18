@@ -27,8 +27,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
@@ -80,12 +82,14 @@ fun TerminalMapCanvas(
         label = "sweep_angle"
     )
 
+    val mapShape = RoundedCornerShape(18.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .background(colors.bgRoot)
-            .border(1.dp, colors.border)
+            .clip(mapShape)
+            .background(colors.glassDeep.copy(alpha = 0.86f))
+            .border(1.dp, colors.border.copy(alpha = 0.52f), mapShape)
             .semantics { contentDescription = mapCd }
             .pointerInput(pin) {
                 detectTransformGestures { _, pan, gestureZoom, _ ->
@@ -240,8 +244,9 @@ fun TerminalMapCanvas(
                 Box(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .background(colors.bgPanel.copy(alpha = 0.9f))
-                        .border(1.dp, colors.border)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.bgPanel.copy(alpha = 0.88f))
+                        .border(1.dp, colors.border.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                         .clickable { action() }
                         .padding(horizontal = 8.dp, vertical = 6.dp)
                         .testTag("map_ctrl_$label"),
@@ -260,9 +265,11 @@ fun TerminalMapCanvas(
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .background(colors.bgPanel.copy(alpha = 0.85f))
-                    .border(1.dp, colors.border)
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.bgPanel.copy(alpha = 0.86f))
+                    .border(1.dp, colors.border.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
                     text = "${String.format(Locale.US, "%.4f", pin.latitude)}, ${String.format(Locale.US, "%.4f", pin.longitude)} // ±${pin.radiusMeters.toInt()}M // Z:${String.format(Locale.US, "%.1f", zoom)}X",
