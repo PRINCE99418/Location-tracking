@@ -1,0 +1,455 @@
+[
+  {
+    "id": "carrier_hlr_default",
+    "platform": "carrier_hlr",
+    "base_url": "https://api.example-hlr.invalid",
+    "method": "GET",
+    "path_template": "/v1/hlr?number={e164}",
+    "headers": {
+      "Accept": "application/json",
+      "X-Api-Key": "{key}"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "name": "$.carrier.name",
+      "region": "$.carrier.circle",
+      "city": "$.carrier.country",
+      "registered": "$.valid",
+      "extra.line_type": "$.line_type",
+      "extra.ported": "$.ported",
+      "extra.roaming": "$.roaming"
+    },
+    "confidence": 0.85,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "HLR carrier, circle, line_type, ported & roaming lookup. Set key_env to activate."
+  },
+  {
+    "id": "geoip_default",
+    "platform": "geoip",
+    "base_url": "https://api.example-geoip.invalid",
+    "method": "GET",
+    "path_template": "/v1/ip/{ip}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "query",
+    "key_env": "",
+    "jsonpath_map": {
+      "city": "$.city",
+      "region": "$.region",
+      "extra.asn": "$.asn",
+      "extra.org": "$.org",
+      "extra.lat": "$.latitude",
+      "extra.lon": "$.longitude",
+      "extra.country": "$.country_name"
+    },
+    "confidence": 0.75,
+    "rate_per_min": 30,
+    "cache_ttl_min": 120,
+    "enabled": true,
+    "notes": "IP geolocation & ASN enrichment for M6 IP_INTEL."
+  },
+  {
+    "id": "whatsapp_default",
+    "platform": "whatsapp",
+    "base_url": "https://api.example-wa.invalid",
+    "method": "GET",
+    "path_template": "/v1/profile/{e164_no_plus}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "bearer",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.exists",
+      "name": "$.pushname",
+      "photo_url": "$.avatar_url",
+      "extra.about": "$.status"
+    },
+    "confidence": 0.9,
+    "rate_per_min": 12,
+    "cache_ttl_min": 240,
+    "enabled": true,
+    "notes": "WhatsApp existence & privacy-aware profile adapter."
+  },
+  {
+    "id": "telegram_default",
+    "platform": "telegram",
+    "base_url": "https://api.example-tg.invalid",
+    "method": "GET",
+    "path_template": "/v1/resolve?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "username": "$.username",
+      "name": "$.display_name",
+      "photo_url": "$.photo_url"
+    },
+    "confidence": 0.85,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Telegram phone resolution adapter."
+  },
+  {
+    "id": "instagram_default",
+    "platform": "instagram",
+    "base_url": "https://api.example-ig.invalid",
+    "method": "GET",
+    "path_template": "/v1/lookup?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "username": "$.handle",
+      "name": "$.full_name",
+      "photo_url": "$.profile_pic"
+    },
+    "confidence": 0.65,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Instagram footprint check."
+  },
+  {
+    "id": "facebook_default",
+    "platform": "facebook",
+    "base_url": "https://api.example-fb.invalid",
+    "method": "GET",
+    "path_template": "/v1/account?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.exists",
+      "name": "$.name",
+      "username": "$.vanity",
+      "photo_url": "$.avatar"
+    },
+    "confidence": 0.7,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Facebook identity discovery adapter."
+  },
+  {
+    "id": "snapchat_default",
+    "platform": "snapchat",
+    "base_url": "https://api.example-snap.invalid",
+    "method": "GET",
+    "path_template": "/v1/user?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "username": "$.username",
+      "name": "$.display_name"
+    },
+    "confidence": 0.6,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Snapchat phone footprint check."
+  },
+  {
+    "id": "signal_default",
+    "platform": "signal",
+    "base_url": "https://api.example-signal.invalid",
+    "method": "GET",
+    "path_template": "/v1/check/{e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "bearer",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "username": "$.uuid"
+    },
+    "confidence": 0.85,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Signal registration discovery."
+  },
+  {
+    "id": "viber_default",
+    "platform": "viber",
+    "base_url": "https://api.example-viber.invalid",
+    "method": "GET",
+    "path_template": "/v1/check?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "name": "$.name",
+      "photo_url": "$.photo"
+    },
+    "confidence": 0.7,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Viber presence adapter."
+  },
+  {
+    "id": "line_default",
+    "platform": "line",
+    "base_url": "https://api.example-line.invalid",
+    "method": "GET",
+    "path_template": "/v1/profile?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "name": "$.display_name",
+      "photo_url": "$.picture_url"
+    },
+    "confidence": 0.65,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "LINE profile footprint adapter."
+  },
+  {
+    "id": "wechat_default",
+    "platform": "wechat",
+    "base_url": "https://api.example-wechat.invalid",
+    "method": "GET",
+    "path_template": "/v1/check?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "username": "$.wxid"
+    },
+    "confidence": 0.6,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "WeChat presence check."
+  },
+  {
+    "id": "google_default",
+    "platform": "google",
+    "base_url": "https://api.example-google.invalid",
+    "method": "GET",
+    "path_template": "/v1/identity?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "bearer",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.linked",
+      "name": "$.name",
+      "photo_url": "$.avatar"
+    },
+    "confidence": 0.75,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Google account recovery/profile hint adapter."
+  },
+  {
+    "id": "truecaller_default",
+    "platform": "truecaller",
+    "base_url": "https://api.example-truecaller.invalid",
+    "method": "GET",
+    "path_template": "/v1/search?q={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "bearer",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "name": "$.data[0].name",
+      "city": "$.data[0].addresses[0].city",
+      "region": "$.data[0].addresses[0].countryCode",
+      "extra.spam_score": "$.data[0].spamInfo.spamScore"
+    },
+    "confidence": 0.85,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Caller ID & spam reputation adapter."
+  },
+  {
+    "id": "linkedin_default",
+    "platform": "linkedin",
+    "base_url": "https://api.example-linkedin.invalid",
+    "method": "GET",
+    "path_template": "/v1/profile?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "bearer",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "name": "$.full_name",
+      "username": "$.public_id",
+      "city": "$.location"
+    },
+    "confidence": 0.7,
+    "rate_per_min": 8,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "LinkedIn professional identity lookup."
+  },
+  {
+    "id": "upi_default",
+    "platform": "upi",
+    "base_url": "https://api.example-upi.invalid",
+    "method": "GET",
+    "path_template": "/v1/vpa?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.active",
+      "name": "$.account_holder",
+      "username": "$.vpa"
+    },
+    "confidence": 0.9,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "UPI VPA & registered name adapter."
+  },
+  {
+    "id": "easypaisa_default",
+    "platform": "easypaisa",
+    "base_url": "https://api.example-easypaisa.invalid",
+    "method": "GET",
+    "path_template": "/v1/title?msisdn={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "name": "$.account_title"
+    },
+    "confidence": 0.9,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Easypaisa wallet account title lookup."
+  },
+  {
+    "id": "jazzcash_default",
+    "platform": "jazzcash",
+    "base_url": "https://api.example-jazzcash.invalid",
+    "method": "GET",
+    "path_template": "/v1/title?msisdn={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.registered",
+      "name": "$.account_title"
+    },
+    "confidence": 0.9,
+    "rate_per_min": 10,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "JazzCash wallet account title lookup."
+  },
+  {
+    "id": "cnic_reverse_default",
+    "platform": "cnic_reverse",
+    "base_url": "https://api.example-cnic.invalid",
+    "method": "GET",
+    "path_template": "/v1/reverse?phone={e164}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "name": "$.owner_name",
+      "cnic": "$.cnic",
+      "city": "$.city",
+      "region": "$.province"
+    },
+    "confidence": 0.45,
+    "rate_per_min": 8,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "Number-to-CNIC reverse lookup. Tagged UNVERIFIED when confidence < 0.5."
+  },
+  {
+    "id": "tower_default",
+    "platform": "tower",
+    "base_url": "https://api.example-tower.invalid",
+    "method": "GET",
+    "path_template": "/v1/records?cnic={cnic}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "header",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.found",
+      "cnic": "$.cnic",
+      "name": "$.subscriber_name",
+      "city": "$.city",
+      "extra.sims": "$.sim_count"
+    },
+    "confidence": 0.6,
+    "rate_per_min": 8,
+    "cache_ttl_min": 360,
+    "enabled": true,
+    "notes": "CNIC subscriber / tower correlation adapter."
+  }
+]

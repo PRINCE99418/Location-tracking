@@ -1,0 +1,202 @@
+<resources>
+    <string name="app_name">TraceNet</string>
+
+    <!-- Terminal Shell & Nav -->
+    <string name="terminal_prompt_prefix">root@tracenet:~$ %1$s</string>
+    <string name="offline_banner">&gt; OFFLINE — CACHE ONLY</string>
+    <string name="nav_scan">[ SCAN ]</string>
+    <string name="nav_intel">[ INTEL ]</string>
+    <string name="nav_trace">[ TRACE ]</string>
+    <string name="nav_id">[ ID ]</string>
+    <string name="nav_log">[ LOG ]</string>
+    <string name="no_data_in_buffer">&gt; NO DATA IN BUFFER</string>
+
+    <!-- Boot Gate -->
+    <string name="boot_press_any_key">[ PRESS ANY KEY / TAP TO ENTER ]</string>
+    <string name="boot_skip_hint">&gt; TAP ANYWHERE TO SKIP INITIALIZATION</string>
+    <string name="boot_line_1">[ OK ] mounting /intel/keystore</string>
+    <string name="boot_line_2">[ OK ] initializing sqlcipher aes-256</string>
+    <string name="boot_line_3">[ OK ] loading registry.json adapters</string>
+    <string name="boot_line_4">[ OK ] arming token-bucket rate limiter</string>
+    <string name="boot_line_5">[ OK ] loading e.164 carrier prefix db</string>
+    <string name="boot_line_6">[WARN] zero-key adapters marked NO_KEY</string>
+    <string name="boot_line_7">[ OK ] tracenet v1.0.0 ready</string>
+
+    <!-- Home / Scan -->
+    <string name="screen_scan">scan</string>
+    <string name="scan_banner_title">TRACENET // INTELLIGENCE TERMINAL</string>
+    <string name="scan_input_label">TARGET MSISDN / E.164</string>
+    <string name="scan_input_hint">+923001234567</string>
+    <string name="scan_country_label">COUNTRY CODE</string>
+    <string name="scan_run_lookup">[ RUN LOOKUP ]</string>
+    <string name="scan_recent_buffer">RECENT BUFFER</string>
+    <string name="scan_empty_hint">&gt; ENTER A VALID E.164 NUMBER TO BEGIN TELEMETRY</string>
+    <string name="scan_quick_history">[ HISTORY ]</string>
+    <string name="scan_quick_registry">[ REGISTRY ]</string>
+    <string name="scan_quick_settings">[ CONFIG ]</string>
+    <string name="scan_quick_ip">[ IP INTEL ]</string>
+    <string name="scan_quick_call">[ WEBRTC CALL ]</string>
+    <string name="scan_quick_plans">[ TIERS ]</string>
+    <string name="error_invalid_e164">&gt; ERR: MALFORMED E.164 — EXPECTED +[1-9][0-9]{6,14}</string>
+
+    <!-- Pipeline -->
+    <string name="screen_pipeline">pipeline</string>
+    <string name="pipeline_running">EXECUTING ADAPTER PIPELINE</string>
+    <string name="pipeline_complete">PIPELINE COMPLETE — VIEWING BUFFER</string>
+    <string name="pipeline_open_result">[ OPEN RESULT ]</string>
+    <string name="pipeline_abort">[ ABORT ]</string>
+
+    <!-- Result -->
+    <string name="screen_result">intel</string>
+    <string name="result_source_hlr">&gt; SOURCE: HLR</string>
+    <string name="result_badge_approx">[ APPROX / NETWORK-LEVEL ]</string>
+    <string name="result_btn_trace">[ TRACE EXACT ]</string>
+    <string name="result_btn_footprint">[ FOOTPRINT ]</string>
+    <string name="result_btn_call">[ CALL / VOIP ]</string>
+    <string name="result_btn_whatsapp">[ WA.ME ]</string>
+    <string name="result_btn_cnic_rev">[ CNIC REV ]</string>
+    <string name="result_carrier_card">CARRIER &amp; HLR TELEMETRY</string>
+    <string name="result_wa_card">WHATSAPP PROFILE</string>
+    <string name="result_map_card">CIRCLE / REGION VECTOR</string>
+    <string name="result_label_carrier">CARRIER</string>
+    <string name="result_label_circle">CIRCLE</string>
+    <string name="result_label_line_type">LINE TYPE</string>
+    <string name="result_label_ported">PORTED</string>
+    <string name="result_label_roaming">ROAMING</string>
+    <string name="result_label_country">COUNTRY</string>
+    <string name="result_label_name">NAME</string>
+    <string name="result_label_about">ABOUT</string>
+    <string name="result_label_registered">REGISTERED</string>
+    <string name="result_empty_hint">&gt; SELECT A TARGET FROM SCAN OR HISTORY TO INSPECT</string>
+
+    <!-- Footprint -->
+    <string name="screen_footprint">footprint</string>
+    <string name="footprint_score_title">IDENTITY FOOTPRINT SCORE</string>
+    <string name="footprint_rerun">[ BATCH RERUN ]</string>
+    <string name="footprint_attribution_title">SOURCE ATTRIBUTION</string>
+    <string name="footprint_empty_hint">&gt; RUN FOOTPRINT DISCOVERY ON A TARGET NUMBER</string>
+
+    <!-- CNIC -->
+    <string name="screen_cnic">cnic</string>
+    <string name="cnic_input_label">PAKISTAN CNIC (13 DIGITS)</string>
+    <string name="cnic_input_hint">12345-1234567-1</string>
+    <string name="cnic_validate_btn">[ VALIDATE &amp; 668 ]</string>
+    <string name="cnic_send_668">[ SEND 668 SMS ]</string>
+    <string name="cnic_read_668">[ READ 668 INBOX ]</string>
+    <string name="cnic_reverse_btn">[ NUMBER -&gt; CNIC ]</string>
+    <string name="cnic_portals_title">OFFICIAL SIM &amp; PTA PORTALS</string>
+    <string name="cnic_unverified_badge">[ UNVERIFIED / CROWDSOURCED ]</string>
+    <string name="cnic_error_invalid">&gt; ERR: INVALID CNIC FORMAT OR CHECKSUM</string>
+    <string name="cnic_sms_permission_rationale">SMS PERMISSION REQUIRED TO SEND CNIC TO 668 AND PARSE SIM REPLY</string>
+
+    <!-- Trace Live -->
+    <string name="screen_trace">trace</string>
+    <string name="trace_generate_btn">[ GENERATE TRACE LINK ]</string>
+    <string name="trace_share_btn">[ SHARE LINK ]</string>
+    <string name="trace_refresh_btn">[ REFRESH ]</string>
+    <string name="trace_stop_btn">[ STOP ]</string>
+    <string name="trace_mode_oneshot">ONE-SHOT</string>
+    <string name="trace_mode_live">LIVE (60S / 30M CAP)</string>
+    <string name="trace_gps_fallback_hint">&gt; GPS DENIED — AUTO IP FALLBACK ACTIVE</string>
+    <string name="trace_empty_hint">&gt; GENERATE A TRACE LINK TO TRACK CONSENSUAL TELEMETRY</string>
+
+    <!-- IP Intel -->
+    <string name="screen_ip_intel">ip_intel</string>
+    <string name="ip_input_label">TARGET IPV4 / IPV6</string>
+    <string name="ip_lookup_btn">[ ENRICH IP ]</string>
+    <string name="ip_vpn_start">[ START CALL PACKET CAPTURE ]</string>
+    <string name="ip_vpn_stop">[ STOP CAPTURE ]</string>
+    <string name="ip_badge">[ IP-BASED ]</string>
+    <string name="ip_vpn_warning">[ WARN: HOSTING / VPN / CGNAT ASN DETECTED ]</string>
+    <string name="ip_empty_hint">&gt; ENTER AN IP OR START A CALL SESSION TO CAPTURE REMOTE PEER</string>
+
+    <!-- Call -->
+    <string name="screen_call">call</string>
+    <string name="call_dial_tel">[ TEL: DIALER ]</string>
+    <string name="call_dial_wa">[ WA.ME CALL ]</string>
+    <string name="call_webrtc_start">[ START WEBRTC AUDIO ]</string>
+    <string name="call_webrtc_hangup">[ HANG UP ]</string>
+    <string name="call_mute">[ MUTE ]</string>
+    <string name="call_unmute">[ UNMUTE ]</string>
+    <string name="call_speaker">[ SPEAKER ]</string>
+    <string name="call_earpiece">[ EARPIECE ]</string>
+    <string name="call_audio_perm_rationale">MICROPHONE PERMISSION REQUIRED FOR WEBRTC AUDIO</string>
+
+    <!-- History -->
+    <string name="screen_history">history</string>
+    <string name="history_search_hint">FILTER NUMBER / CARRIER / TAG</string>
+    <string name="history_filter_all">ALL</string>
+    <string name="history_filter_exact">EXACT</string>
+    <string name="history_filter_approx">APPROX</string>
+    <string name="history_empty_hint">&gt; SWIPE ANY RECORD LEFT TO PURGE FROM LOCAL DB</string>
+
+    <!-- Log -->
+    <string name="screen_log">log</string>
+    <string name="log_search_hint">GREP LOG BUFFER...</string>
+    <string name="log_export_btn">[ EXPORT .TXT ]</string>
+    <string name="log_immutable_note">&gt; AUDIT LOG IS APPEND-ONLY AND NEVER AUTO-CLEARED</string>
+    <string name="log_empty_hint">&gt; NO AUDIT EVENTS RECORDED YET</string>
+
+    <!-- Registry -->
+    <string name="screen_registry">registry</string>
+    <string name="registry_reload_btn">[ HOT RELOAD ]</string>
+    <string name="registry_paste_btn">[ PASTE ROWS ]</string>
+    <string name="registry_editor_btn">[ JSON EDITOR ]</string>
+    <string name="registry_paste_title">PASTE REGISTRY JSON ARRAY</string>
+    <string name="registry_apply_btn">[ VALIDATE &amp; MERGE ]</string>
+    <string name="registry_close_btn">[ CLOSE ]</string>
+
+    <!-- Settings -->
+    <string name="screen_settings">settings</string>
+    <string name="settings_ttl_title">CACHE &amp; RETENTION POLICY</string>
+    <string name="settings_retention_note">TRACE RETENTION: 90D // RAW JSON: 30D // LOGS: PERMANENT</string>
+    <string name="settings_consent_btn">[ PRIVACY &amp; CONSENT ]</string>
+    <string name="settings_registry_btn">[ OPEN REGISTRY ]</string>
+    <string name="settings_paywall_btn">[ ACCESS TIERS ]</string>
+    <string name="settings_adapters_title">PER-ADAPTER TOGGLES</string>
+    <string name="settings_signaling_label">WEBRTC SIGNALING WSS URL</string>
+    <string name="settings_trace_base_label">TRACE LINK BASE URL</string>
+    <string name="settings_save_btn">[ SAVE CONFIG ]</string>
+
+    <!-- Consent -->
+    <string name="screen_consent">consent</string>
+    <string name="consent_title">DPDP / OPERATOR CONSENT GATE</string>
+    <string name="consent_accept_btn">[ ACKNOWLEDGE &amp; INITIALIZE ]</string>
+    <string name="consent_location_title">LOCATION ACCESS</string>
+    <string name="consent_location_desc">Used for optional local origin pin on trace maps. Auto-falls back to IP geolocation if denied.</string>
+    <string name="consent_sms_title">SMS (668 FLOW)</string>
+    <string name="consent_sms_desc">Used solely on user tap to send CNIC to Pakistan PTA 668 and parse the reply message.</string>
+    <string name="consent_audio_title">MICROPHONE</string>
+    <string name="consent_audio_desc">Used solely during active in-app WebRTC audio calls.</string>
+    <string name="consent_vpn_title">LOCAL VPN INTERFACE</string>
+    <string name="consent_vpn_desc">Inspects packet headers on-device during active calls to detect remote peer IP for GeoIP enrichment.</string>
+
+    <!-- Paywall -->
+    <string name="screen_paywall">tiers</string>
+    <string name="paywall_title">OPERATOR QUOTA &amp; ACCESS TIERS</string>
+    <string name="paywall_quota_title">DAILY LOCAL QUOTA</string>
+    <string name="paywall_select_btn">[ SELECT TIER ]</string>
+    <string name="paywall_active_badge">[ ACTIVE ]</string>
+
+    <!-- Status Chips -->
+    <string name="chip_found">[ FOUND ]</string>
+    <string name="chip_not_found">[ NOT_FOUND ]</string>
+    <string name="chip_blocked">[ BLOCKED ]</string>
+    <string name="chip_no_key">[ NO_KEY ]</string>
+    <string name="chip_limit">[ LIMIT ]</string>
+    <string name="chip_timeout">[ TIMEOUT ]</string>
+    <string name="chip_ready">[ READY ]</string>
+    <string name="chip_disabled">[ DISABLED ]</string>
+    <string name="chip_invalid">[ INVALID ]</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close panel</string>
+    <string name="cd_delete">Delete record</string>
+    <string name="cd_info">Source attribution details</string>
+    <string name="cd_map">Dark terminal geolocation map</string>
+    <string name="cd_platform_icon">Platform icon</string>
+    <string name="cd_avatar">Profile avatar</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_history">Open lookup history</string>
+</resources>

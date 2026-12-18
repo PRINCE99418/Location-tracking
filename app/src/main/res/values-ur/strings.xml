@@ -1,0 +1,183 @@
+<resources>
+    <string name="app_name">TraceNet</string>
+    <string name="terminal_prompt_prefix">root@tracenet:~$ %1$s</string>
+    <string name="offline_banner">&gt; آف لائن — صرف کیش</string>
+    <string name="nav_scan">[ اسکین ]</string>
+    <string name="nav_intel">[ انٹیل ]</string>
+    <string name="nav_trace">[ ٹریس ]</string>
+    <string name="nav_id">[ آئی ڈی ]</string>
+    <string name="nav_log">[ لاگ ]</string>
+    <string name="no_data_in_buffer">&gt; بفر میں کوئی ڈیٹا نہیں</string>
+
+    <string name="boot_press_any_key">[ داخل ہونے کے لیے کوئی بھی بٹن دبائیں / ٹیپ کریں ]</string>
+    <string name="boot_skip_hint">&gt; آغاز چھوڑنے کے لیے کہیں بھی ٹیپ کریں</string>
+    <string name="boot_line_1">[ OK ] /intel/keystore ماؤنٹ ہو رہا ہے</string>
+    <string name="boot_line_2">[ OK ] sqlcipher aes-256 شروع ہو رہا ہے</string>
+    <string name="boot_line_3">[ OK ] registry.json اڈاپٹر لوڈ ہو رہے ہیں</string>
+    <string name="boot_line_4">[ OK ] ٹوکن بکٹ ریٹ لیمٹر فعال</string>
+    <string name="boot_line_5">[ OK ] e.164 کیریئر ڈیٹابیس لوڈ ہو رہا ہے</string>
+    <string name="boot_line_6">[WARN] بغیر کلید والے اڈاپٹر NO_KEY نشان زد</string>
+    <string name="boot_line_7">[ OK ] tracenet v1.0.0 تیار</string>
+
+    <string name="screen_scan">scan</string>
+    <string name="scan_banner_title">TRACENET // انٹیلیجنس ٹرمینل</string>
+    <string name="scan_input_label">ہدف MSISDN / E.164</string>
+    <string name="scan_input_hint">+923001234567</string>
+    <string name="scan_country_label">ملک کا کوڈ</string>
+    <string name="scan_run_lookup">[ تلاش چلائیں ]</string>
+    <string name="scan_recent_buffer">حالیہ بفر</string>
+    <string name="scan_empty_hint">&gt; ٹیلی میٹری شروع کرنے کے لیے درست E.164 نمبر درج کریں</string>
+    <string name="scan_quick_history">[ تاریخ ]</string>
+    <string name="scan_quick_registry">[ رجسٹری ]</string>
+    <string name="scan_quick_settings">[ ترتیبات ]</string>
+    <string name="scan_quick_ip">[ IP انٹیل ]</string>
+    <string name="scan_quick_call">[ WEBRTC کال ]</string>
+    <string name="scan_quick_plans">[ پلانز ]</string>
+    <string name="error_invalid_e164">&gt; خرابی: غلط E.164 فارمیٹ — +[1-9][0-9]{6,14} متوقع</string>
+
+    <string name="screen_pipeline">pipeline</string>
+    <string name="pipeline_running">اڈاپٹر پائپ لائن چل رہی ہے</string>
+    <string name="pipeline_complete">پائپ لائن مکمل — بفر دیکھیں</string>
+    <string name="pipeline_open_result">[ نتیجہ کھولیں ]</string>
+    <string name="pipeline_abort">[ منسوخ ]</string>
+
+    <string name="screen_result">intel</string>
+    <string name="result_source_hlr">&gt; ماخذ: HLR</string>
+    <string name="result_badge_approx">[ تخمینی / نیٹ ورک سطح ]</string>
+    <string name="result_btn_trace">[ درست ٹریس ]</string>
+    <string name="result_btn_footprint">[ فٹ پرنٹ ]</string>
+    <string name="result_btn_call">[ کال / VOIP ]</string>
+    <string name="result_btn_whatsapp">[ WA.ME ]</string>
+    <string name="result_btn_cnic_rev">[ CNIC ریورس ]</string>
+    <string name="result_carrier_card">کیریئر اور HLR ٹیلی میٹری</string>
+    <string name="result_wa_card">واٹس ایپ پروفائل</string>
+    <string name="result_map_card">سرکل / علاقہ ویکٹر</string>
+    <string name="result_label_carrier">کیریئر</string>
+    <string name="result_label_circle">سرکل</string>
+    <string name="result_label_line_type">لائن کی قسم</string>
+    <string name="result_label_ported">پورٹڈ</string>
+    <string name="result_label_roaming">رومنگ</string>
+    <string name="result_label_country">ملک</string>
+    <string name="result_label_name">نام</string>
+    <string name="result_label_about">تعارف</string>
+    <string name="result_label_registered">رجسٹرڈ</string>
+    <string name="result_empty_hint">&gt; معائنہ کے لیے اسکین یا تاریخ سے ہدف منتخب کریں</string>
+
+    <string name="screen_footprint">footprint</string>
+    <string name="footprint_score_title">شناختی فٹ پرنٹ اسکور</string>
+    <string name="footprint_rerun">[ بیچ دوبارہ چلائیں ]</string>
+    <string name="footprint_attribution_title">ماخذ کی تفصیل</string>
+    <string name="footprint_empty_hint">&gt; ہدف نمبر پر فٹ پرنٹ تلاش چلائیں</string>
+
+    <string name="screen_cnic">cnic</string>
+    <string name="cnic_input_label">پاکستان شناختی کارڈ (13 ہندسے)</string>
+    <string name="cnic_input_hint">12345-1234567-1</string>
+    <string name="cnic_validate_btn">[ تصدیق اور 668 ]</string>
+    <string name="cnic_send_668">[ 668 SMS بھیجیں ]</string>
+    <string name="cnic_read_668">[ 668 ان باکس پڑھیں ]</string>
+    <string name="cnic_reverse_btn">[ نمبر -&gt; CNIC ]</string>
+    <string name="cnic_portals_title">سرکاری سم اور PTA پورٹلز</string>
+    <string name="cnic_unverified_badge">[ غیر تصدیق شدہ / کراؤڈ سورس ]</string>
+    <string name="cnic_error_invalid">&gt; خرابی: غلط CNIC فارمیٹ یا چیک سم</string>
+    <string name="cnic_sms_permission_rationale">668 پر CNIC بھیجنے اور جواب پڑھنے کے لیے SMS اجازت درکار ہے</string>
+
+    <string name="screen_trace">trace</string>
+    <string name="trace_generate_btn">[ ٹریس لنک بنائیں ]</string>
+    <string name="trace_share_btn">[ لنک شیئر کریں ]</string>
+    <string name="trace_refresh_btn">[ ریفریش ]</string>
+    <string name="trace_stop_btn">[ روکیں ]</string>
+    <string name="trace_mode_oneshot">ون شاٹ</string>
+    <string name="trace_mode_live">لائیو (60 سیکنڈ / 30 منٹ حد)</string>
+    <string name="trace_gps_fallback_hint">&gt; GPS مسترد — آٹو IP فال بیک فعال</string>
+    <string name="trace_empty_hint">&gt; باہمی رضامندی کی ٹیلی میٹری کے لیے ٹریس لنک بنائیں</string>
+
+    <string name="screen_ip_intel">ip_intel</string>
+    <string name="ip_input_label">ہدف IPV4 / IPV6</string>
+    <string name="ip_lookup_btn">[ IP تجزیہ ]</string>
+    <string name="ip_vpn_start">[ کال پیکٹ کیپچر شروع کریں ]</string>
+    <string name="ip_vpn_stop">[ کیپچر روکیں ]</string>
+    <string name="ip_badge">[ IP پر مبنی ]</string>
+    <string name="ip_vpn_warning">[ انتباہ: ہوسٹنگ / VPN / CGNAT ASN ملا ]</string>
+    <string name="ip_empty_hint">&gt; ریموٹ پیئر حاصل کرنے کے لیے IP درج کریں یا کال شروع کریں</string>
+
+    <string name="screen_call">call</string>
+    <string name="call_dial_tel">[ TEL: ڈائلر ]</string>
+    <string name="call_dial_wa">[ WA.ME کال ]</string>
+    <string name="call_webrtc_start">[ WEBRTC آڈیو شروع کریں ]</string>
+    <string name="call_webrtc_hangup">[ کال بند کریں ]</string>
+    <string name="call_mute">[ میوٹ ]</string>
+    <string name="call_unmute">[ ان میوٹ ]</string>
+    <string name="call_speaker">[ اسپیکر ]</string>
+    <string name="call_earpiece">[ ایئر پیس ]</string>
+    <string name="call_audio_perm_rationale">WEBRTC آڈیو کے لیے مائیکروفون کی اجازت درکار ہے</string>
+
+    <string name="screen_history">history</string>
+    <string name="history_search_hint">نمبر / کیریئر / ٹیگ فلٹر کریں</string>
+    <string name="history_filter_all">سب</string>
+    <string name="history_filter_exact">درست</string>
+    <string name="history_filter_approx">تخمینی</string>
+    <string name="history_empty_hint">&gt; مقامی DB سے حذف کرنے کے لیے ریکارڈ کو بائیں سوائپ کریں</string>
+
+    <string name="screen_log">log</string>
+    <string name="log_search_hint">لاگ بفر تلاش کریں...</string>
+    <string name="log_export_btn">[ .TXT ایکسپورٹ ]</string>
+    <string name="log_immutable_note">&gt; آڈٹ لاگ مستقل ہے اور خود بخود صاف نہیں ہوتا</string>
+    <string name="log_empty_hint">&gt; ابھی تک کوئی آڈٹ واقعہ درج نہیں</string>
+
+    <string name="screen_registry">registry</string>
+    <string name="registry_reload_btn">[ ہاٹ ری لوڈ ]</string>
+    <string name="registry_paste_btn">[ قطاریں پیسٹ کریں ]</string>
+    <string name="registry_editor_btn">[ JSON ایڈیٹر ]</string>
+    <string name="registry_paste_title">رجسٹری JSON ارے پیسٹ کریں</string>
+    <string name="registry_apply_btn">[ تصدیق اور ضم کریں ]</string>
+    <string name="registry_close_btn">[ بند کریں ]</string>
+
+    <string name="screen_settings">settings</string>
+    <string name="settings_ttl_title">کیش اور برقراری کی پالیسی</string>
+    <string name="settings_retention_note">ٹریس: 90 دن // خام JSON: 30 دن // لاگز: مستقل</string>
+    <string name="settings_consent_btn">[ رازداری اور رضامندی ]</string>
+    <string name="settings_registry_btn">[ رجسٹری کھولیں ]</string>
+    <string name="settings_paywall_btn">[ رسائی کی سطحیں ]</string>
+    <string name="settings_adapters_title">فی اڈاپٹر ٹوگلز</string>
+    <string name="settings_signaling_label">WEBRTC سگنلنگ WSS URL</string>
+    <string name="settings_trace_base_label">ٹریس لنک بیس URL</string>
+    <string name="settings_save_btn">[ کنفگ محفوظ کریں ]</string>
+
+    <string name="screen_consent">consent</string>
+    <string name="consent_title">DPDP / آپریٹر رضامندی گیٹ</string>
+    <string name="consent_accept_btn">[ تسلیم کریں اور شروع کریں ]</string>
+    <string name="consent_location_title">مقام تک رسائی</string>
+    <string name="consent_location_desc">ٹریس نقشے پر اختیاری مقامی پن کے لیے۔ انکار کی صورت میں IP جیو لوکیشن فعال ہوگی۔</string>
+    <string name="consent_sms_title">SMS (668 فلو)</string>
+    <string name="consent_sms_desc">صرف صارف کے ٹیپ پر PTA 668 کو CNIC بھیجنے اور جواب پڑھنے کے لیے۔</string>
+    <string name="consent_audio_title">مائیکروفون</string>
+    <string name="consent_audio_desc">صرف فعال ان ایپ WebRTC آڈیو کالز کے دوران استعمال۔</string>
+    <string name="consent_vpn_title">مقامی VPN انٹرفیس</string>
+    <string name="consent_vpn_desc">GeoIP افزودگی کے لیے فعال کالز کے دوران ڈیوائس پر پیکٹ ہیڈرز کا معائنہ کرتا ہے۔</string>
+
+    <string name="screen_paywall">tiers</string>
+    <string name="paywall_title">آپریٹر کوٹہ اور رسائی کی سطحیں</string>
+    <string name="paywall_quota_title">روزانہ مقامی کوٹہ</string>
+    <string name="paywall_select_btn">[ سطح منتخب کریں ]</string>
+    <string name="paywall_active_badge">[ فعال ]</string>
+
+    <string name="chip_found">[ مل گیا ]</string>
+    <string name="chip_not_found">[ نہیں ملا ]</string>
+    <string name="chip_blocked">[ بلاک ]</string>
+    <string name="chip_no_key">[ کلید نہیں ]</string>
+    <string name="chip_limit">[ حد ]</string>
+    <string name="chip_timeout">[ ٹائم آؤٹ ]</string>
+    <string name="chip_ready">[ تیار ]</string>
+    <string name="chip_disabled">[ غیر فعال ]</string>
+    <string name="chip_invalid">[ غلط ]</string>
+
+    <string name="cd_back">واپس جائیں</string>
+    <string name="cd_close">پینل بند کریں</string>
+    <string name="cd_delete">ریکارڈ حذف کریں</string>
+    <string name="cd_info">ماخذ کی تفصیلات</string>
+    <string name="cd_map">ڈارک ٹرمینل نقشہ</string>
+    <string name="cd_platform_icon">پلیٹ فارم آئیکن</string>
+    <string name="cd_avatar">پروفائل اوتار</string>
+    <string name="cd_settings">ترتیبات کھولیں</string>
+    <string name="cd_history">تلاش کی تاریخ کھولیں</string>
+</resources>
