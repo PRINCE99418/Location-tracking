@@ -419,6 +419,30 @@ fun TraceLiveScreen(
                             testTag = "trace_stop_button"
                         )
                     }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "BEACON QR PAYLOAD",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.primary
+                            )
+                            Text(
+                                text = "> SCAN WITH TARGET DEVICE TO OPEN CONSENT BEACON",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textMuted
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        net.tracenet.app.ui.components.TerminalQrCode(
+                            content = link.shareUrl,
+                            sizeDp = 104.dp
+                        )
+                    }
                 }
             }
 
@@ -455,6 +479,7 @@ fun IpIntelScreen(
     uiState: IpIntelUiState,
     onIpChanged: (String) -> Unit,
     onEnrichIp: (String?) -> Unit,
+    onFetchMyPublicIp: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
@@ -479,7 +504,7 @@ fun IpIntelScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            TerminalPanel(title = "IP_INTEL // PACKET CAPTURE & GEOIP") {
+            TerminalPanel(title = "IP_INTEL // PACKET CAPTURE & LIVE GEOIP") {
                 TerminalInputField(
                     value = uiState.ipInput,
                     onValueChange = onIpChanged,
@@ -494,36 +519,46 @@ fun IpIntelScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TerminalButton(
-                        label = stringResource(R.string.ip_lookup_btn),
+                        label = if (uiState.isBusy) "[ PROBING... ]" else stringResource(R.string.ip_lookup_btn),
                         onClick = { onEnrichIp(null) },
+                        enabled = !uiState.isBusy,
                         modifier = Modifier.weight(1f),
                         testTag = "ip_enrich_button"
                     )
                     TerminalButton(
-                        label = if (uiState.vpnRunning) stringResource(R.string.ip_vpn_stop) else stringResource(R.string.ip_vpn_start),
-                        onClick = {
-                            if (uiState.vpnRunning) {
-                                val stopIntent = Intent(context, TraceVpnService::class.java).apply {
-                                    action = TraceVpnService.ACTION_STOP
-                                }
-                                context.startService(stopIntent)
-                            } else {
-                                val prepare = VpnService.prepare(context)
-                                if (prepare != null) {
-                                    vpnPermLauncher.launch(prepare)
-                                } else {
-                                    val startIntent = Intent(context, TraceVpnService::class.java).apply {
-                                        action = TraceVpnService.ACTION_START
-                                    }
-                                    ContextCompat.startForegroundService(context, startIntent)
-                                }
-                            }
-                        },
-                        accentColor = if (uiState.vpnRunning) colors.danger else colors.info,
+                        label = stringResource(R.string.ip_my_public_btn),
+                        onClick = onFetchMyPublicIp,
+                        enabled = !uiState.isBusy,
+                        accentColor = colors.info,
                         modifier = Modifier.weight(1f),
-                        testTag = "ip_vpn_toggle_button"
+                        testTag = "ip_my_public_button"
                     )
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                TerminalButton(
+                    label = if (uiState.vpnRunning) stringResource(R.string.ip_vpn_stop) else stringResource(R.string.ip_vpn_start),
+                    onClick = {
+                        if (uiState.vpnRunning) {
+                            val stopIntent = Intent(context, TraceVpnService::class.java).apply {
+                                action = TraceVpnService.ACTION_STOP
+                            }
+                            context.startService(stopIntent)
+                        } else {
+                            val prepare = VpnService.prepare(context)
+                            if (prepare != null) {
+                                vpnPermLauncher.launch(prepare)
+                            } else {
+                                val startIntent = Intent(context, TraceVpnService::class.java).apply {
+                                    action = TraceVpnService.ACTION_START
+                                }
+                                ContextCompat.startForegroundService(context, startIntent)
+                            }
+                        }
+                    },
+                    accentColor = if (uiState.vpnRunning) colors.danger else colors.warn,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "ip_vpn_toggle_button"
+                )
             }
         }
 
@@ -570,8 +605,12 @@ fun IpIntelScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     TerminalResultRow(key = "CITY", value = "${intel.city} ${intel.region}".trim(), confidence = intel.confidence)
+                    if (intel.country.isNotBlank()) {
+                        TerminalResultRow(key = "COUNTRY", value = intel.country)
+                    }
                     TerminalResultRow(key = "ASN", value = intel.asn)
                     TerminalResultRow(key = "ORG", value = intel.org)
+                    TerminalResultRow(key = "ADAPTER", value = intel.source)
                     Spacer(modifier = Modifier.height(8.dp))
                     TerminalMapCanvas(
                         pin = MapPinPoint(

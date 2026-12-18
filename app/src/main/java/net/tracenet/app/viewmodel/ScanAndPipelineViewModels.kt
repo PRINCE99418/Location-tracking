@@ -344,6 +344,8 @@ class PipelineViewModel @Inject constructor(
 data class ResultUiState(
     val lookup: LookupEntity? = null,
     val waProfile: WaProfileEntity? = null,
+    val footprints: List<FootprintEntity> = emptyList(),
+    val risk: net.tracenet.app.domain.RiskAssessment = net.tracenet.app.domain.RiskAnalyzer.evaluate(null),
     val isOffline: Boolean = false
 )
 
@@ -371,10 +373,19 @@ class ResultViewModel @Inject constructor(
         }
     }.flatMapLatest { lookup ->
         if (lookup == null) {
-            flowOf(ResultUiState(null, null, !networkMonitor.isOnline()))
+            flowOf(ResultUiState(isOffline = !networkMonitor.isOnline()))
         } else {
-            lookupRepository.observeWaProfile(lookup.e164).map { wa ->
-                ResultUiState(lookup, wa, !networkMonitor.isOnline())
+            combine(
+                lookupRepository.observeWaProfile(lookup.e164),
+                lookupRepository.observeFootprint(lookup.e164)
+            ) { wa, footprints ->
+                ResultUiState(
+                    lookup = lookup,
+                    waProfile = wa,
+                    footprints = footprints,
+                    risk = net.tracenet.app.domain.RiskAnalyzer.evaluate(lookup, footprints),
+                    isOffline = !networkMonitor.isOnline()
+                )
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ResultUiState())

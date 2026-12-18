@@ -122,6 +122,7 @@ dependencies {
   implementation(libs.sqlcipher.android)
   implementation(libs.androidx.sqlite.ktx)
   implementation(libs.stream.webrtc.android)
+  implementation(libs.zxing.core)
 
   ksp(libs.androidx.room.compiler)
   ksp(libs.moshi.kotlin.codegen)

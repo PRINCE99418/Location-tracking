@@ -180,4 +180,25 @@
     <string name="cd_avatar">پروفائل اوتار</string>
     <string name="cd_settings">ترتیبات کھولیں</string>
     <string name="cd_history">تلاش کی تاریخ کھولیں</string>
+    <string name="cd_cli">CLI کنسول کھولیں</string>
+    <string name="cd_qr_code">اسکین ایبل QR کوڈ</string>
+    <string name="screen_net_recon">net_recon</string>
+    <string name="screen_batch_scan">batch_scan</string>
+    <string name="screen_cli">cli_shell</string>
+    <string name="scan_quick_recon">[ نیٹ ریکون ]</string>
+    <string name="scan_quick_batch">[ بیچ اسکین ]</string>
+    <string name="scan_quick_cli">[ CLI شیل ]</string>
+    <string name="scan_paste_btn">[ پیسٹ ]</string>
+    <string name="scan_clear_btn">[ صاف ]</string>
+    <string name="ip_my_public_btn">[ میرا پبلک IP ]</string>
+    <string name="result_copy_dossier">[ ڈوزیئر کاپی ]</string>
+    <string name="result_share_dossier">[ ڈوزیئر شیئر ]</string>
+    <string name="result_risk_title">خطرہ اور اعتماد انڈیکس</string>
+    <string name="recon_domain_label">ڈومین / ہوسٹ نام</string>
+    <string name="recon_run_btn">[ DNS + TLS + RDAP جانچیں ]</string>
+    <string name="batch_input_label">ملٹی لائن ہدف فہرست</string>
+    <string name="batch_import_btn">[ .TXT درآمد کریں ]</string>
+    <string name="batch_run_btn">[ بیچ چلائیں ]</string>
+    <string name="cli_input_label">کمانڈ ان پٹ</string>
+    <string name="cli_exec_btn">[ چلائیں ]</string>
 </resources>

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -106,8 +107,10 @@ fun TerminalHeaderBar(
     isOffline: Boolean,
     showBack: Boolean = false,
     onBack: (() -> Unit)? = null,
+    onCliClick: (() -> Unit)? = null,
     onHistoryClick: (() -> Unit)? = null,
     onSettingsClick: (() -> Unit)? = null,
+    hudSummary: String? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
@@ -170,6 +173,20 @@ fun TerminalHeaderBar(
                 )
             }
 
+            if (onCliClick != null) {
+                IconButton(
+                    onClick = onCliClick,
+                    modifier = Modifier.testTag("header_cli_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Terminal,
+                        contentDescription = stringResource(R.string.cd_cli),
+                        tint = colors.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
             if (onHistoryClick != null) {
                 IconButton(
                     onClick = onHistoryClick,
@@ -205,6 +222,38 @@ fun TerminalHeaderBar(
                 .height(1.dp)
                 .background(colors.border)
         )
+
+        if (!hudSummary.isNullOrBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.bgRoot)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = hudSummary,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.primaryDim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (isOffline) "NET:OFFLINE" else "NET:LIVE",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isOffline) colors.warn else colors.primary
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.border)
+            )
+        }
 
         if (isOffline) {
             Box(

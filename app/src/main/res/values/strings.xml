@@ -199,4 +199,27 @@
     <string name="cd_avatar">Profile avatar</string>
     <string name="cd_settings">Open settings</string>
     <string name="cd_history">Open lookup history</string>
+    <string name="cd_cli">Open CLI console</string>
+    <string name="cd_qr_code">Scannable terminal QR code</string>
+
+    <!-- New Features: NetRecon, BatchScan, CLI, Risk, Public IP, QR -->
+    <string name="screen_net_recon">net_recon</string>
+    <string name="screen_batch_scan">batch_scan</string>
+    <string name="screen_cli">cli_shell</string>
+    <string name="scan_quick_recon">[ NET RECON ]</string>
+    <string name="scan_quick_batch">[ BATCH SCAN ]</string>
+    <string name="scan_quick_cli">[ CLI SHELL ]</string>
+    <string name="scan_paste_btn">[ PASTE ]</string>
+    <string name="scan_clear_btn">[ CLR ]</string>
+    <string name="ip_my_public_btn">[ MY PUBLIC IP ]</string>
+    <string name="result_copy_dossier">[ COPY DOSSIER ]</string>
+    <string name="result_share_dossier">[ SHARE DOSSIER ]</string>
+    <string name="result_risk_title">THREAT &amp; TRUST RISK INDEX</string>
+    <string name="recon_domain_label">DOMAIN / HOSTNAME</string>
+    <string name="recon_run_btn">[ PROBE DNS + TLS + RDAP ]</string>
+    <string name="batch_input_label">MULTI-LINE TARGET LIST (ONE PER LINE)</string>
+    <string name="batch_import_btn">[ IMPORT .TXT ]</string>
+    <string name="batch_run_btn">[ RUN BATCH ]</string>
+    <string name="cli_input_label">COMMAND INPUT</string>
+    <string name="cli_exec_btn">[ EXEC ]</string>
 </resources>

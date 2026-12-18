@@ -11,20 +11,26 @@ import kotlin.math.min
 class SecretProvider @Inject constructor(
     private val sessionStore: EncryptedSessionStore
 ) {
+    private fun isValidSecret(value: String?): Boolean {
+        if (value.isNullOrBlank()) return false
+        val trimmed = value.trim()
+        return trimmed != "UNCONFIGURED" && !trimmed.startsWith("MY_") && !trimmed.startsWith("REPLACE_")
+    }
+
     suspend fun resolveKey(keyEnv: String): String {
         if (keyEnv.isBlank()) return ""
         val userKeys = sessionStore.getUserApiKeys()
-        userKeys[keyEnv]?.takeIf { it.isNotBlank() }?.let { return it }
+        userKeys[keyEnv]?.takeIf { isValidSecret(it) }?.let { return it }
 
         // Check BuildConfig fields injected by Secrets Gradle Plugin (.env / AI Studio Secrets)
         runCatching {
             val field = BuildConfig::class.java.getField(keyEnv)
             val value = field.get(null) as? String
-            if (!value.isNullOrBlank()) return value
+            if (isValidSecret(value)) return value!!
         }
 
         // Check process environment
-        System.getenv(keyEnv)?.takeIf { it.isNotBlank() }?.let { return it }
+        System.getenv(keyEnv)?.takeIf { isValidSecret(it) }?.let { return it }
         return ""
     }
 
@@ -33,9 +39,9 @@ class SecretProvider @Inject constructor(
         runCatching {
             val field = BuildConfig::class.java.getField(keyEnv)
             val value = field.get(null) as? String
-            if (!value.isNullOrBlank()) return value
+            if (isValidSecret(value)) return value!!
         }
-        return System.getenv(keyEnv)?.takeIf { it.isNotBlank() } ?: ""
+        return System.getenv(keyEnv)?.takeIf { isValidSecret(it) } ?: ""
     }
 }
 

@@ -20,18 +20,22 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.R
 import kotlinx.serialization.Serializable
+import net.tracenet.app.registry.RegistryRowStatus
 import net.tracenet.app.ui.components.TerminalBottomBar
 import net.tracenet.app.ui.components.TerminalHeaderBar
 import net.tracenet.app.ui.components.TerminalShellOverlay
 import net.tracenet.app.ui.components.TerminalTab
+import net.tracenet.app.ui.screens.BatchScanScreen
 import net.tracenet.app.ui.screens.BootGateScreen
 import net.tracenet.app.ui.screens.CallScreen
+import net.tracenet.app.ui.screens.CliConsoleScreen
 import net.tracenet.app.ui.screens.CnicScreen
 import net.tracenet.app.ui.screens.ConsentScreen
 import net.tracenet.app.ui.screens.FootprintScreen
 import net.tracenet.app.ui.screens.HistoryScreen
 import net.tracenet.app.ui.screens.IpIntelScreen
 import net.tracenet.app.ui.screens.LogScreen
+import net.tracenet.app.ui.screens.NetReconScreen
 import net.tracenet.app.ui.screens.PaywallScreen
 import net.tracenet.app.ui.screens.PipelineScreen
 import net.tracenet.app.ui.screens.RegistryScreen
@@ -40,12 +44,15 @@ import net.tracenet.app.ui.screens.ScanScreen
 import net.tracenet.app.ui.screens.SettingsScreen
 import net.tracenet.app.ui.screens.TraceLiveScreen
 import net.tracenet.app.ui.theme.LocalTraceColors
+import net.tracenet.app.viewmodel.BatchScanViewModel
 import net.tracenet.app.viewmodel.CallViewModel
+import net.tracenet.app.viewmodel.CliConsoleViewModel
 import net.tracenet.app.viewmodel.CnicViewModel
 import net.tracenet.app.viewmodel.FootprintViewModel
 import net.tracenet.app.viewmodel.HistoryViewModel
 import net.tracenet.app.viewmodel.IpIntelViewModel
 import net.tracenet.app.viewmodel.LogViewModel
+import net.tracenet.app.viewmodel.NetReconViewModel
 import net.tracenet.app.viewmodel.PipelineViewModel
 import net.tracenet.app.viewmodel.RegistryViewModel
 import net.tracenet.app.viewmodel.ResultViewModel
@@ -68,6 +75,9 @@ import net.tracenet.app.viewmodel.TraceViewModel
 @Serializable object SettingsRoute
 @Serializable object ConsentRoute
 @Serializable object PaywallRoute
+@Serializable object NetReconRoute
+@Serializable object BatchScanRoute
+@Serializable object CliConsoleRoute
 
 @Composable
 fun TraceNavGraph() {
@@ -114,8 +124,15 @@ fun TraceNavGraph() {
         dest?.hasRoute<SettingsRoute>() == true -> stringResource(R.string.screen_settings)
         dest?.hasRoute<ConsentRoute>() == true -> stringResource(R.string.screen_consent)
         dest?.hasRoute<PaywallRoute>() == true -> stringResource(R.string.screen_paywall)
+        dest?.hasRoute<NetReconRoute>() == true -> stringResource(R.string.screen_net_recon)
+        dest?.hasRoute<BatchScanRoute>() == true -> stringResource(R.string.screen_batch_scan)
+        dest?.hasRoute<CliConsoleRoute>() == true -> stringResource(R.string.screen_cli)
         else -> "boot"
     }
+
+    val readyAdapters = settingsState.rows.count { it.status == RegistryRowStatus.READY }
+    val totalAdapters = settingsState.rows.size
+    val hudSummary = "REG:${readyAdapters}/${totalAdapters} READY // TIER:${settingsState.activePlan} // BUF:${scanState.recentLookups.size}"
 
     TerminalShellOverlay {
         Scaffold(
@@ -127,8 +144,12 @@ fun TraceNavGraph() {
                         isOffline = scanState.isOffline,
                         showBack = !showBottomBar && !isConsent,
                         onBack = { navController.popBackStack() },
+                        onCliClick = if (isConsent || dest.hasRoute<CliConsoleRoute>()) null else ({
+                            navController.navigate(CliConsoleRoute)
+                        }),
                         onHistoryClick = { navController.navigate(HistoryRoute) },
-                        onSettingsClick = { navController.navigate(SettingsRoute) }
+                        onSettingsClick = { navController.navigate(SettingsRoute) },
+                        hudSummary = if (isConsent) null else hudSummary
                     )
                 }
             },
@@ -211,7 +232,10 @@ fun TraceNavGraph() {
                             onOpenSettings = { navController.navigate(SettingsRoute) },
                             onOpenIpIntel = { navController.navigate(IpIntelRoute()) },
                             onOpenCall = { navController.navigate(CallRoute()) },
-                            onOpenPaywall = { navController.navigate(PaywallRoute) }
+                            onOpenPaywall = { navController.navigate(PaywallRoute) },
+                            onOpenNetRecon = { navController.navigate(NetReconRoute) },
+                            onOpenBatchScan = { navController.navigate(BatchScanRoute) },
+                            onOpenCliShell = { navController.navigate(CliConsoleRoute) }
                         )
                     }
 
@@ -315,7 +339,8 @@ fun TraceNavGraph() {
                         IpIntelScreen(
                             uiState = ipState,
                             onIpChanged = ipVm::onIpInputChanged,
-                            onEnrichIp = ipVm::enrichIp
+                            onEnrichIp = ipVm::enrichIp,
+                            onFetchMyPublicIp = ipVm::fetchMyPublicIp
                         )
                     }
 
@@ -385,6 +410,40 @@ fun TraceNavGraph() {
                             activePlan = settingsState.activePlan,
                             quotaUsed = settingsState.quotaUsed,
                             onSelectPlan = settingsVm::selectPlan
+                        )
+                    }
+
+                    composable<NetReconRoute> {
+                        val reconVm: NetReconViewModel = hiltViewModel()
+                        val reconState by reconVm.uiState.collectAsStateWithLifecycle()
+                        NetReconScreen(
+                            uiState = reconState,
+                            onDomainChanged = reconVm::onDomainChanged,
+                            onRunProbe = reconVm::runProbe
+                        )
+                    }
+
+                    composable<BatchScanRoute> {
+                        val batchVm: BatchScanViewModel = hiltViewModel()
+                        val batchState by batchVm.uiState.collectAsStateWithLifecycle()
+                        BatchScanScreen(
+                            uiState = batchState,
+                            onInputChanged = batchVm::onInputChanged,
+                            onDefaultCountryChanged = batchVm::onDefaultCountryChanged,
+                            onImportText = batchVm::appendImportedText,
+                            onRunBatch = batchVm::runBatch,
+                            onOpenResult = { e164 -> navController.navigate(ResultRoute(e164 = e164)) }
+                        )
+                    }
+
+                    composable<CliConsoleRoute> {
+                        val cliVm: CliConsoleViewModel = hiltViewModel()
+                        val cliState by cliVm.uiState.collectAsStateWithLifecycle()
+                        CliConsoleScreen(
+                            uiState = cliState,
+                            onInputChanged = cliVm::onInputChanged,
+                            onApplyQuickCommand = cliVm::applyQuickCommand,
+                            onExecute = { cliVm.executeCommand() }
                         )
                     }
                 }

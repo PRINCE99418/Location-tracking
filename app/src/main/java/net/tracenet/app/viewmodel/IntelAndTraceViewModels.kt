@@ -439,7 +439,8 @@ class IpIntelViewModel @Inject constructor(
     private val registryLoader: RegistryLoader,
     private val httpAdapter: GenericHttpAdapter,
     private val auditLogRepository: AuditLogRepository,
-    private val networkMonitor: NetworkMonitor
+    private val networkMonitor: NetworkMonitor,
+    private val okHttpClient: okhttp3.OkHttpClient
 ) : ViewModel() {
 
     private val _ipInput = MutableStateFlow("")
@@ -473,6 +474,68 @@ class IpIntelViewModel @Inject constructor(
         _errorMessage.value = null
     }
 
+    fun fetchMyPublicIp() {
+        if (!networkMonitor.isOnline()) {
+            _errorMessage.value = "> ERR: OFFLINE — CANNOT DETECT PUBLIC IP"
+            return
+        }
+        viewModelScope.launch {
+            _isBusy.value = true
+            _errorMessage.value = null
+            runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val req = okhttp3.Request.Builder()
+                        .url("https://ipwho.is/")
+                        .header("Accept", "application/json")
+                        .get()
+                        .build()
+                    okHttpClient.newCall(req).execute().use { resp ->
+                        if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                        val json = org.json.JSONObject(resp.body?.string().orEmpty())
+                        val ip = json.optString("ip", "").trim()
+                        if (ip.isBlank()) error("No IP returned")
+                        val conn = json.optJSONObject("connection")
+                        val asn = conn?.opt("asn")?.toString()?.let { if (it.startsWith("AS")) it else "AS$it" }.orEmpty()
+                        val org = conn?.optString("org").orEmpty().ifBlank { conn?.optString("isp").orEmpty() }
+                        val isCgnat = VpnCaptureBus.isCgnat(ip)
+                        val isHosting = VpnCaptureBus.isHostingAsn(asn, org)
+                        IpIntelEntity(
+                            ipAddress = ip,
+                            city = json.optString("city", "UNRESOLVED CITY"),
+                            region = json.optString("region", ""),
+                            country = json.optString("country", ""),
+                            asn = asn.ifBlank { "AS_UNKNOWN" },
+                            org = org.ifBlank { "UNKNOWN ORG" },
+                            latitude = json.optDouble("latitude", 31.5204),
+                            longitude = json.optDouble("longitude", 74.3587),
+                            isHostingOrVpn = isHosting,
+                            isCgnat = isCgnat,
+                            confidence = 0.85f,
+                            status = "FOUND",
+                            source = "geoip_ipwhois",
+                            fetchedAt = System.currentTimeMillis()
+                        )
+                    }
+                }
+            }.onSuccess { entity ->
+                _ipInput.value = entity.ipAddress
+                ipRepo.saveIp(entity)
+                _selectedIntel.value = entity
+                auditLogRepository.log(
+                    level = "OK",
+                    module = "IP_INTEL",
+                    target = entity.ipAddress,
+                    adapterId = "geoip_ipwhois",
+                    status = "FOUND",
+                    message = "Detected public IP ${entity.ipAddress} (${entity.city}, ${entity.asn})"
+                )
+            }.onFailure { err ->
+                _errorMessage.value = "> ERR: ${err.message ?: "PUBLIC IP PROBE FAILED"}"
+            }
+            _isBusy.value = false
+        }
+    }
+
     fun enrichIp(overrideIp: String? = null) {
         val targetIp = (overrideIp ?: _ipInput.value).trim()
         val ipv4 = Regex("^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$")
@@ -493,12 +556,14 @@ class IpIntelViewModel @Inject constructor(
                 return@launch
             }
 
-            val geoRow = registryLoader.getRows().ifEmpty { registryLoader.reload() }
-                .firstOrNull { it.spec?.platform == PlatformType.GEOIP }
+            val allRows = registryLoader.getRows().ifEmpty { registryLoader.reload() }
+            val geoRow = allRows.firstOrNull {
+                it.spec?.platform == PlatformType.GEOIP && it.status == RegistryRowStatus.READY
+            } ?: allRows.firstOrNull { it.spec?.platform == PlatformType.GEOIP }
             val outcome = geoRow?.spec?.let { httpAdapter.execute(it, mapOf("ip" to targetIp)) }
             val p = outcome?.profile
             val asn = p?.extra?.get("asn").orEmpty()
-            val org = p?.extra?.get("org").orEmpty()
+            val org = p?.extra?.get("org").orEmpty().ifBlank { p?.extra?.get("isp").orEmpty() }
             val isCgnat = VpnCaptureBus.isCgnat(targetIp)
             val isHosting = VpnCaptureBus.isHostingAsn(asn, org)
             val entity = IpIntelEntity(

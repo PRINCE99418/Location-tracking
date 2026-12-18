@@ -180,4 +180,25 @@
     <string name="cd_avatar">प्रोफ़ाइल अवतार</string>
     <string name="cd_settings">सेटिंग्स खोलें</string>
     <string name="cd_history">लुकअप इतिहास खोलें</string>
+    <string name="cd_cli">CLI कंसोल खोलें</string>
+    <string name="cd_qr_code">स्कैन करने योग्य QR कोड</string>
+    <string name="screen_net_recon">net_recon</string>
+    <string name="screen_batch_scan">batch_scan</string>
+    <string name="screen_cli">cli_shell</string>
+    <string name="scan_quick_recon">[ नेट रेकॉन ]</string>
+    <string name="scan_quick_batch">[ बैच स्कैन ]</string>
+    <string name="scan_quick_cli">[ CLI शेल ]</string>
+    <string name="scan_paste_btn">[ पेस्ट ]</string>
+    <string name="scan_clear_btn">[ साफ़ ]</string>
+    <string name="ip_my_public_btn">[ मेरा पब्लिक IP ]</string>
+    <string name="result_copy_dossier">[ डोज़ियर कॉपी ]</string>
+    <string name="result_share_dossier">[ डोज़ियर साझा करें ]</string>
+    <string name="result_risk_title">जोखिम और विश्वास सूचकांक</string>
+    <string name="recon_domain_label">डोमेन / होस्टनाम</string>
+    <string name="recon_run_btn">[ DNS + TLS + RDAP जांचें ]</string>
+    <string name="batch_input_label">बहु-पंक्ति लक्ष्य सूची</string>
+    <string name="batch_import_btn">[ .TXT आयात करें ]</string>
+    <string name="batch_run_btn">[ बैच चलाएं ]</string>
+    <string name="cli_input_label">कमांड इनपुट</string>
+    <string name="cli_exec_btn">[ चलाएं ]</string>
 </resources>

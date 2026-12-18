@@ -28,6 +28,35 @@
     "notes": "HLR carrier, circle, line_type, ported & roaming lookup. Set key_env to activate."
   },
   {
+    "id": "geoip_ipwhois",
+    "platform": "geoip",
+    "base_url": "https://ipwho.is",
+    "method": "GET",
+    "path_template": "/{ip}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body_template": null,
+    "auth_type": "none",
+    "key_env": "",
+    "jsonpath_map": {
+      "registered": "$.success",
+      "city": "$.city",
+      "region": "$.region",
+      "extra.asn": "$.connection.asn",
+      "extra.org": "$.connection.org",
+      "extra.isp": "$.connection.isp",
+      "extra.lat": "$.latitude",
+      "extra.lon": "$.longitude",
+      "extra.country": "$.country"
+    },
+    "confidence": 0.85,
+    "rate_per_min": 45,
+    "cache_ttl_min": 120,
+    "enabled": true,
+    "notes": "Keyless live GeoIP & ASN enrichment (ipwho.is). Works out-of-the-box."
+  },
+  {
     "id": "geoip_default",
     "platform": "geoip",
     "base_url": "https://api.example-geoip.invalid",
@@ -52,7 +81,7 @@
     "rate_per_min": 30,
     "cache_ttl_min": 120,
     "enabled": true,
-    "notes": "IP geolocation & ASN enrichment for M6 IP_INTEL."
+    "notes": "Custom GeoIP & ASN slot. Add key_env to override."
   },
   {
     "id": "whatsapp_default",

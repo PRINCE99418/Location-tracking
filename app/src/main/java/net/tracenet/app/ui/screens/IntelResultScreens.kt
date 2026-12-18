@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Payment
 import androidx.compose.material.icons.outlined.Phone
@@ -156,6 +156,104 @@ fun ResultScreen(
                         testTag = "result_cnic_rev_button"
                     )
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                val dossierText = androidx.compose.runtime.remember(lookup, uiState.waProfile, uiState.risk) {
+                    net.tracenet.app.domain.DossierFormatter.formatPhoneDossier(lookup, uiState.waProfile, uiState.risk)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TerminalButton(
+                        label = stringResource(R.string.result_copy_dossier),
+                        onClick = {
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(dossierText))
+                        },
+                        accentColor = colors.info,
+                        modifier = Modifier.weight(1f),
+                        testTag = "result_copy_dossier_button"
+                    )
+                    TerminalButton(
+                        label = stringResource(R.string.result_share_dossier),
+                        onClick = {
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, dossierText)
+                            }
+                            runCatching {
+                                context.startActivity(Intent.createChooser(sendIntent, "Share TraceNet Dossier"))
+                            }
+                        },
+                        accentColor = colors.primary,
+                        modifier = Modifier.weight(1f),
+                        testTag = "result_share_dossier_button"
+                    )
+                }
+            }
+        }
+
+        item {
+            val risk = uiState.risk
+            val riskTone = when (risk.level) {
+                net.tracenet.app.domain.RiskLevel.LOW -> ChipTone.FOUND
+                net.tracenet.app.domain.RiskLevel.MEDIUM -> ChipTone.INFO
+                net.tracenet.app.domain.RiskLevel.ELEVATED -> ChipTone.WARN
+                net.tracenet.app.domain.RiskLevel.HIGH -> ChipTone.LIMIT
+            }
+            TerminalPanel(title = stringResource(R.string.result_risk_title)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${risk.score}/100",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = colors.primary
+                    )
+                    StatusChip(label = risk.level.name, tone = riskTone)
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                AsciiProgressBar(progress = risk.score / 100f)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "> ${risk.summary}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted
+                )
+                risk.signals.forEach { sig ->
+                    Text(
+                        text = "  • $sig",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.text
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "DOSSIER QR MATRIX",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.primary
+                        )
+                        Text(
+                            text = "> SCAN TO TRANSFER COMPACT INTEL PAYLOAD",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    net.tracenet.app.ui.components.TerminalQrCode(
+                        content = net.tracenet.app.domain.DossierFormatter.formatCompactQrPayload(lookup, risk),
+                        sizeDp = 104.dp
+                    )
+                }
             }
         }
 
@@ -206,7 +304,7 @@ fun ResultScreen(
                     ) {
                         if (!wa?.photoUrl.isNullOrBlank()) {
                             AsyncImage(
-                                model = wa?.photoUrl,
+                                model = wa.photoUrl,
                                 contentDescription = stringResource(R.string.cd_avatar),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
@@ -244,7 +342,7 @@ fun ResultScreen(
                         if (!wa?.about.isNullOrBlank()) {
                             TerminalResultRow(
                                 key = stringResource(R.string.result_label_about),
-                                value = wa?.about.orEmpty()
+                                value = wa.about
                             )
                         }
                     }
@@ -414,7 +512,7 @@ fun mapStatusToTone(status: String): ChipTone = when (status.uppercase()) {
 }
 
 private fun platformIcon(platform: String): ImageVector = when (platform.lowercase()) {
-    "whatsapp", "telegram", "signal", "viber", "line", "wechat" -> Icons.Outlined.Chat
+    "whatsapp", "telegram", "signal", "viber", "line", "wechat" -> Icons.AutoMirrored.Outlined.Chat
     "upi", "easypaisa", "jazzcash" -> Icons.Outlined.Payment
     "truecaller" -> Icons.Outlined.Phone
     "linkedin", "facebook", "instagram", "snapchat" -> Icons.Outlined.AlternateEmail

@@ -68,4 +68,49 @@ class DomainLogicUnitTests {
         val emptyScore = FootprintScorer.compute(emptyList())
         assertEquals(0, emptyScore.score)
     }
+
+    @Test
+    fun `risk analyzer flags voip hosting and unverified links and formats dossier`() {
+        val highRiskLookup = net.tracenet.app.data.db.LookupEntity(
+            e164 = "+14155550199",
+            countryIso = "US",
+            carrier = "VOIP GATEWAY",
+            circle = "NORTH AMERICA",
+            lineType = "VOIP",
+            ported = true,
+            roaming = true,
+            latitude = 37.77,
+            longitude = -122.41,
+            confidence = 0.5f,
+            isExact = false,
+            footprintScore = 10,
+            summaryName = "",
+            sourceLabel = "HLR"
+        )
+        val ipIntel = net.tracenet.app.data.db.IpIntelEntity(
+            ipAddress = "45.33.32.156",
+            city = "Fremont",
+            region = "CA",
+            country = "US",
+            asn = "AS63949",
+            org = "Akamai Linode Hosting",
+            latitude = 37.5,
+            longitude = -121.9,
+            isHostingOrVpn = true,
+            isCgnat = false,
+            confidence = 0.85f,
+            status = "FOUND",
+            source = "geoip_ipwhois",
+            fetchedAt = 0L
+        )
+        val risk = net.tracenet.app.domain.RiskAnalyzer.evaluate(highRiskLookup, emptyList(), ipIntel)
+        assertTrue(risk.score >= 75)
+        assertEquals(net.tracenet.app.domain.RiskLevel.HIGH, risk.level)
+
+        val dossier = net.tracenet.app.domain.DossierFormatter.formatPhoneDossier(highRiskLookup, null, risk)
+        assertTrue(dossier.contains("+14155550199"))
+        assertTrue(dossier.contains("RISK INDEX"))
+        val qr = net.tracenet.app.domain.DossierFormatter.formatCompactQrPayload(highRiskLookup, risk)
+        assertTrue(qr.startsWith("TRACENET|+14155550199|"))
+    }
 }

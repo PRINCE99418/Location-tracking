@@ -210,9 +210,17 @@ fun ScanScreen(
     onOpenIpIntel: () -> Unit,
     onOpenCall: () -> Unit,
     onOpenPaywall: () -> Unit,
+    onOpenNetRecon: () -> Unit = {},
+    onOpenBatchScan: () -> Unit = {},
+    onOpenCliShell: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val liveParse = remember(uiState.phoneInput, uiState.selectedCountry) {
+        if (uiState.phoneInput.isBlank()) null
+        else PhoneNormalizer.normalize(uiState.phoneInput, uiState.selectedCountry.dialCode).getOrNull()
+    }
 
     LazyColumn(
         modifier = modifier
@@ -268,6 +276,48 @@ fun ScanScreen(
                     testTag = "scan_phone_input"
                 )
 
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TerminalButton(
+                        label = stringResource(R.string.scan_paste_btn),
+                        onClick = {
+                            val clip = clipboard.getText()?.text.orEmpty().trim()
+                            if (clip.isNotBlank()) onPhoneChanged(clip)
+                        },
+                        accentColor = colors.info,
+                        modifier = Modifier.weight(1f),
+                        testTag = "scan_paste_button"
+                    )
+                    TerminalButton(
+                        label = stringResource(R.string.scan_clear_btn),
+                        onClick = { onPhoneChanged("") },
+                        accentColor = colors.textMuted,
+                        modifier = Modifier.weight(1f),
+                        testTag = "scan_clear_button"
+                    )
+                }
+
+                if (liveParse != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.bgRoot)
+                            .border(1.dp, colors.primaryDim)
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "> PARSED: ${liveParse.e164} // ${liveParse.countryIso} // ${liveParse.approxCarrier}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.primary
+                        )
+                    }
+                }
+
                 if (uiState.errorMessage != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     TerminalErrorBlock(
@@ -276,7 +326,7 @@ fun ScanScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 TerminalButton(
                     label = stringResource(R.string.scan_run_lookup),
                     onClick = onRunLookup,
@@ -287,47 +337,38 @@ fun ScanScreen(
         }
 
         item {
-            TerminalPanel(title = "MODULES // QUICK ACCESS") {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_ip),
-                        onClick = onOpenIpIntel,
-                        accentColor = colors.info,
-                        testTag = "quick_ip_button"
-                    )
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_call),
-                        onClick = onOpenCall,
-                        accentColor = colors.primary,
-                        testTag = "quick_call_button"
-                    )
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_history),
-                        onClick = onOpenHistory,
-                        accentColor = colors.text,
-                        testTag = "quick_history_button"
-                    )
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_registry),
-                        onClick = onOpenRegistry,
-                        accentColor = colors.warn,
-                        testTag = "quick_registry_button"
-                    )
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_settings),
-                        onClick = onOpenSettings,
-                        accentColor = colors.textMuted,
-                        testTag = "quick_settings_button"
-                    )
-                    TerminalButton(
-                        label = stringResource(R.string.scan_quick_plans),
-                        onClick = onOpenPaywall,
-                        accentColor = colors.info,
-                        testTag = "quick_plans_button"
-                    )
+            TerminalPanel(title = "TACTICAL MODULE MATRIX") {
+                val matrixRows = listOf(
+                    Triple(stringResource(R.string.scan_quick_recon), colors.primary, "quick_recon_button") to onOpenNetRecon,
+                    Triple(stringResource(R.string.scan_quick_batch), colors.warn, "quick_batch_button") to onOpenBatchScan,
+                    Triple(stringResource(R.string.scan_quick_cli), colors.info, "quick_cli_button") to onOpenCliShell,
+                    Triple(stringResource(R.string.scan_quick_ip), colors.info, "quick_ip_button") to onOpenIpIntel,
+                    Triple(stringResource(R.string.scan_quick_call), colors.primary, "quick_call_button") to onOpenCall,
+                    Triple(stringResource(R.string.scan_quick_history), colors.text, "quick_history_button") to onOpenHistory,
+                    Triple(stringResource(R.string.scan_quick_registry), colors.warn, "quick_registry_button") to onOpenRegistry,
+                    Triple(stringResource(R.string.scan_quick_settings), colors.textMuted, "quick_settings_button") to onOpenSettings,
+                    Triple(stringResource(R.string.scan_quick_plans), colors.info, "quick_plans_button") to onOpenPaywall
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    matrixRows.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pair.forEach { (meta, action) ->
+                                TerminalButton(
+                                    label = meta.first,
+                                    onClick = action,
+                                    accentColor = meta.second,
+                                    modifier = Modifier.weight(1f),
+                                    testTag = meta.third
+                                )
+                            }
+                            if (pair.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
                 }
             }
         }
