@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">TraceNet</string>
-    <string name="terminal_prompt_prefix">root@tracenet:~$ %1$s</string>
+    <string name="terminal_prompt_prefix">TraceNet · %1$s</string>
     <string name="offline_banner">&gt; آف لائن — صرف کیش</string>
     <string name="nav_scan">[ اسکین ]</string>
     <string name="nav_intel">[ انٹیل ]</string>
@@ -219,4 +219,9 @@
     <string name="osint_lookalike_label">ہدف برانڈ / ڈومین</string>
     <string name="osint_lookalike_gen_btn">[ بنائیں ]</string>
     <string name="osint_lookalike_dns_btn">[ DNS جانچیں ]</string>
+    <string name="settings_theme_title">تھیم اور ڈائنامک گلاس</string>
+    <string name="settings_theme_desc">ڈائنامک آٹو آپ کے وال پیپر رنگوں (Android 12+) اور لائٹ/ڈارک موڈ کے مطابق خود بخود رنگ ڈھالتا ہے۔</string>
+    <string name="theme_mode_dynamic">ڈائنامک</string>
+    <string name="theme_mode_dark">آئس ڈارک</string>
+    <string name="theme_mode_light">آئس لائٹ</string>
 </resources>

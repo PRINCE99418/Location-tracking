@@ -122,7 +122,7 @@ fun BootGateScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             net.tracenet.app.ui.components.TerminalPanel(
-                title = "TRACENET // FROST GLASS KERNEL 6.1"
+                title = "TRACENET // INTELLIGENCE STUDIO"
             ) {
                 Text(
                     text = fullScript.take(typedCharCount),

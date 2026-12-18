@@ -299,7 +299,7 @@ class CliConsoleViewModel @Inject constructor(
         val cmdLine = (rawCmd ?: _uiState.value.input).trim()
         if (cmdLine.isBlank()) return
         _uiState.value = _uiState.value.copy(input = "")
-        append("root@tracenet:~$ $cmdLine", CliLineTone.PRIMARY)
+        append("tracenet > $cmdLine", CliLineTone.PRIMARY)
 
         val parts = cmdLine.split(Regex("\\s+"))
         val op = parts.first().lowercase()

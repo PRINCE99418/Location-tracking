@@ -87,14 +87,14 @@ fun TraceNavGraph() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val dest = backStackEntry?.destination
-    val colors = LocalTraceColors.current
-
     val scanVm: ScanViewModel = hiltViewModel()
     val scanState by scanVm.uiState.collectAsStateWithLifecycle()
     val settingsVm: SettingsViewModel = hiltViewModel()
     val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
 
-    val isBoot = dest == null || dest.hasRoute<BootGateRoute>()
+    net.tracenet.app.ui.theme.TraceNetTheme(themeMode = settingsState.themeMode) {
+        val colors = LocalTraceColors.current
+        val isBoot = dest == null || dest.hasRoute<BootGateRoute>()
     val isConsent = dest?.hasRoute<ConsentRoute>() == true
     val showBottomBar = !isBoot && !isConsent && (
         dest.hasRoute<ScanRoute>() ||
@@ -404,6 +404,7 @@ fun TraceNavGraph() {
                             onSaveConfig = settingsVm::saveConfig,
                             onToggleAdapter = settingsVm::toggleAdapter,
                             onSaveSecretKey = settingsVm::saveUserSecretKey,
+                            onSelectThemeMode = settingsVm::setThemeMode,
                             onOpenRegistry = { navController.navigate(RegistryRoute) },
                             onOpenConsent = { navController.navigate(ConsentRoute) },
                             onOpenPaywall = { navController.navigate(PaywallRoute) }
@@ -487,5 +488,6 @@ fun TraceNavGraph() {
                 }
             }
         }
+    }
     }
 }

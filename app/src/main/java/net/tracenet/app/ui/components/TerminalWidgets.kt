@@ -148,6 +148,7 @@ fun TerminalButton(
     val textColor = when {
         !enabled -> colors.textMuted
         isPressed -> colors.onPrimaryInverted
+        colors.isLight -> colors.primary
         else -> colors.glassHighlight
     }
     val borderBrush = if (enabled) {
@@ -485,7 +486,7 @@ fun TypewriterHeadline(
     Text(
         text = text.take(visibleCount),
         style = MaterialTheme.typography.headlineMedium,
-        color = colors.glassHighlight,
+        color = if (colors.isLight) colors.primary else colors.glassHighlight,
         modifier = modifier
     )
 }

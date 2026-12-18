@@ -217,6 +217,7 @@ data class SettingsUiState(
     val quotaUsed: Int = 0,
     val signalingUrl: String = "wss://echo.websocket.events",
     val traceBaseUrl: String = "https://tracenet.local/t/",
+    val themeMode: net.tracenet.app.ui.theme.AppThemeMode = net.tracenet.app.ui.theme.AppThemeMode.DYNAMIC_AUTO,
     val saveBanner: String? = null
 )
 
@@ -246,6 +247,7 @@ class SettingsViewModel @Inject constructor(
         sessionStore.quotaUsed,
         sessionStore.signalingUrl,
         sessionStore.traceBaseUrl,
+        sessionStore.themeMode,
         _saveBanner
     ) { arr ->
         @Suppress("UNCHECKED_CAST")
@@ -257,9 +259,17 @@ class SettingsViewModel @Inject constructor(
             quotaUsed = arr[4] as Int,
             signalingUrl = arr[5] as String,
             traceBaseUrl = arr[6] as String,
-            saveBanner = arr[7] as String?
+            themeMode = net.tracenet.app.ui.theme.AppThemeMode.fromKey(arr[7] as String),
+            saveBanner = arr[8] as String?
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
+
+    fun setThemeMode(mode: net.tracenet.app.ui.theme.AppThemeMode) {
+        viewModelScope.launch {
+            sessionStore.setThemeMode(mode.storageKey)
+            _saveBanner.value = "Theme updated: ${mode.label}"
+        }
+    }
 
     fun saveConfig(
         cacheTtlMin: Int,

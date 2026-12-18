@@ -520,6 +520,7 @@ fun SettingsScreen(
     onSaveConfig: (Int, Int, Int, String, String) -> Unit,
     onToggleAdapter: (String, Boolean) -> Unit,
     onSaveSecretKey: (String, String) -> Unit,
+    onSelectThemeMode: (net.tracenet.app.ui.theme.AppThemeMode) -> Unit = {},
     onOpenRegistry: () -> Unit,
     onOpenConsent: () -> Unit,
     onOpenPaywall: () -> Unit,
@@ -541,6 +542,55 @@ fun SettingsScreen(
         contentPadding = PaddingValues(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            TerminalPanel(title = stringResource(R.string.settings_theme_title)) {
+                Text(
+                    text = stringResource(R.string.settings_theme_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    net.tracenet.app.ui.theme.AppThemeMode.entries.forEach { mode ->
+                        val selected = uiState.themeMode == mode
+                        val chipShape = RoundedCornerShape(14.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .minimumInteractiveComponentSize()
+                                .height(48.dp)
+                                .clip(chipShape)
+                                .background(
+                                    if (selected) colors.primary.copy(alpha = 0.24f) else colors.glassDeep.copy(alpha = 0.55f)
+                                )
+                                .border(
+                                    1.dp,
+                                    if (selected) colors.primary else colors.border.copy(alpha = 0.45f),
+                                    chipShape
+                                )
+                                .clickable { onSelectThemeMode(mode) }
+                                .testTag("theme_mode_${mode.storageKey.lowercase()}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = when (mode) {
+                                    net.tracenet.app.ui.theme.AppThemeMode.DYNAMIC_AUTO -> stringResource(R.string.theme_mode_dynamic)
+                                    net.tracenet.app.ui.theme.AppThemeMode.ARCTIC_DARK -> stringResource(R.string.theme_mode_dark)
+                                    net.tracenet.app.ui.theme.AppThemeMode.ARCTIC_LIGHT -> stringResource(R.string.theme_mode_light)
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) colors.primary else colors.textMuted,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             TerminalPanel(title = stringResource(R.string.settings_ttl_title)) {
                 Text(

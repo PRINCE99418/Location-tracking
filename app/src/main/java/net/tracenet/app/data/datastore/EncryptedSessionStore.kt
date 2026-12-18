@@ -43,6 +43,7 @@ class EncryptedSessionStore @Inject constructor(
         val SIGNALING_URL = stringPreferencesKey("signaling_url")
         val TRACE_BASE_URL = stringPreferencesKey("trace_base_url")
         val USER_API_KEYS_ENC = stringPreferencesKey("user_api_keys_enc")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 
     fun getOrCreateDbPassphrase(): ByteArray = runBlocking {
@@ -137,5 +138,13 @@ class EncryptedSessionStore @Inject constructor(
         if (secretValue.isBlank()) current.remove(envName) else current[envName] = secretValue.trim()
         val encoded = keyManager.encrypt(json.encodeToString(current))
         context.traceSessionDataStore.edit { it[Keys.USER_API_KEYS_ENC] = encoded }
+    }
+
+    val themeMode: Flow<String> = context.traceSessionDataStore.data.map {
+        it[Keys.THEME_MODE] ?: "DYNAMIC_AUTO"
+    }
+
+    suspend fun setThemeMode(modeKey: String) {
+        context.traceSessionDataStore.edit { it[Keys.THEME_MODE] = modeKey }
     }
 }

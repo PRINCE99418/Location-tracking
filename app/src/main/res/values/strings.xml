@@ -2,7 +2,7 @@
     <string name="app_name">TraceNet</string>
 
     <!-- Terminal Shell & Nav -->
-    <string name="terminal_prompt_prefix">root@tracenet:~$ %1$s</string>
+    <string name="terminal_prompt_prefix">TraceNet · %1$s</string>
     <string name="offline_banner">&gt; OFFLINE — CACHE ONLY</string>
     <string name="nav_scan">[ SCAN ]</string>
     <string name="nav_intel">[ INTEL ]</string>
@@ -24,7 +24,7 @@
 
     <!-- Home / Scan -->
     <string name="screen_scan">scan</string>
-    <string name="scan_banner_title">TRACENET // INTELLIGENCE TERMINAL</string>
+    <string name="scan_banner_title">TRACENET // INTELLIGENCE HUB</string>
     <string name="scan_input_label">TARGET MSISDN / E.164</string>
     <string name="scan_input_hint">+923001234567</string>
     <string name="scan_country_label">COUNTRY CODE</string>
@@ -242,4 +242,9 @@
     <string name="osint_lookalike_label">TARGET BRAND / DOMAIN</string>
     <string name="osint_lookalike_gen_btn">[ GENERATE ]</string>
     <string name="osint_lookalike_dns_btn">[ CHECK DNS ]</string>
+    <string name="settings_theme_title">APPEARANCE &amp; DYNAMIC GLASS</string>
+    <string name="settings_theme_desc">Dynamic Auto adapts glass accents to your device wallpaper colors (Android 12+) and system light/dark mode.</string>
+    <string name="theme_mode_dynamic">DYNAMIC</string>
+    <string name="theme_mode_dark">ICE DARK</string>
+    <string name="theme_mode_light">ICE LIGHT</string>
 </resources>

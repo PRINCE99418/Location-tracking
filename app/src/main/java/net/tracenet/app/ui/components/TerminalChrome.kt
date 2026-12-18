@@ -129,11 +129,11 @@ fun ArcticGlassBackdrop(modifier: Modifier = Modifier) {
         )
 
         // Delicate crystalline frost ferns in corners (pure botanical ice geometry)
-        val frostColor = colors.glassHighlight.copy(alpha = 0.16f)
+        val frostColor = if (colors.isLight) colors.primary.copy(alpha = 0.14f) else colors.glassHighlight.copy(alpha = 0.18f)
         drawFrostFern(Offset(w, h * 0.02f), length = w * 0.22f, angleDeg = 148f, color = frostColor, depth = 2)
         drawFrostFern(Offset(w * 0.94f, h * 0.0f), length = w * 0.16f, angleDeg = 122f, color = frostColor, depth = 2)
-        drawFrostFern(Offset(0f, h * 0.06f), length = w * 0.14f, angleDeg = 35f, color = frostColor.copy(alpha = 0.12f), depth = 2)
-        drawFrostFern(Offset(0f, h * 0.94f), length = w * 0.15f, angleDeg = -36f, color = frostColor.copy(alpha = 0.12f), depth = 2)
+        drawFrostFern(Offset(0f, h * 0.06f), length = w * 0.14f, angleDeg = 35f, color = frostColor.copy(alpha = frostColor.alpha * 0.72f), depth = 2)
+        drawFrostFern(Offset(0f, h * 0.94f), length = w * 0.15f, angleDeg = -36f, color = frostColor.copy(alpha = frostColor.alpha * 0.72f), depth = 2)
 
         // Fine crystalline ice fracture lines
         val crackPath = Path().apply {
@@ -149,7 +149,7 @@ fun ArcticGlassBackdrop(modifier: Modifier = Modifier) {
         }
         drawPath(
             path = crackPath,
-            color = colors.glassHighlight.copy(alpha = 0.11f),
+            color = if (colors.isLight) colors.border.copy(alpha = 0.20f) else colors.glassHighlight.copy(alpha = 0.11f),
             style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
         )
 
@@ -166,11 +166,12 @@ fun ArcticGlassBackdrop(modifier: Modifier = Modifier) {
             Triple(0.55f, 0.82f, 1.6f),
             Triple(0.88f, 0.90f, 2.8f)
         )
+        val bubbleRim = if (colors.isLight) colors.primary.copy(alpha = 0.22f) else colors.glassHighlight.copy(alpha = 0.18f)
         bubbles.forEach { (fx, fy, rDp) ->
             val center = Offset(w * fx, h * fy)
             val r = rDp.dp.toPx()
             drawCircle(
-                color = colors.glassHighlight.copy(alpha = 0.16f),
+                color = bubbleRim,
                 radius = r,
                 center = center,
                 style = Stroke(width = 0.9.dp.toPx())
@@ -306,22 +307,21 @@ fun TerminalHeaderBar(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isOffline) colors.warn else colors.primary.copy(alpha = if (cursorVisible) 1f else 0.45f)
+                        )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.terminal_prompt_prefix, screenName.lowercase()),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = stringResource(R.string.terminal_prompt_prefix, screenName.uppercase()),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.width(5.dp))
-                Box(
-                    modifier = Modifier
-                        .width(7.dp)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(
-                            if (cursorVisible) colors.primary else colors.primary.copy(alpha = 0f)
-                        )
                 )
             }
 
@@ -520,7 +520,7 @@ fun TerminalBottomBar(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         ),
-                        color = if (isSelected) colors.glassHighlight else colors.textMuted,
+                        color = if (isSelected) (if (colors.isLight) colors.primary else colors.glassHighlight) else colors.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
