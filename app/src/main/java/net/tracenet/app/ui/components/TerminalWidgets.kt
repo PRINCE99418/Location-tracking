@@ -68,6 +68,41 @@ fun triggerTerminalHaptic(context: Context) {
 }
 
 @Composable
+fun Modifier.frostedGlassOutline(
+    cornerRadius: androidx.compose.ui.unit.Dp = 26.dp,
+    accentColor: Color? = null
+): Modifier {
+    val colors = LocalTraceColors.current
+    val rim = accentColor ?: colors.border
+    val shape = RoundedCornerShape(cornerRadius)
+    return this
+        .clip(shape)
+        .border(
+            width = 1.4.dp,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    colors.glassHighlight.copy(alpha = if (colors.isLight) 0.72f else 0.68f),
+                    rim.copy(alpha = if (colors.isLight) 0.56f else 0.52f),
+                    colors.glassHighlight.copy(alpha = if (colors.isLight) 0.62f else 0.60f)
+                )
+            ),
+            shape = shape
+        )
+        .padding(1.2.dp)
+        .border(
+            width = 0.8.dp,
+            brush = Brush.horizontalGradient(
+                colors = listOf(
+                    colors.glowBlue.copy(alpha = 0.40f),
+                    colors.glassHighlight.copy(alpha = 0.16f),
+                    colors.glowBlue.copy(alpha = 0.40f)
+                )
+            ),
+            shape = RoundedCornerShape((cornerRadius - 1.dp).coerceAtLeast(4.dp))
+        )
+}
+
+@Composable
 fun TerminalPanel(
     modifier: Modifier = Modifier,
     title: String? = null,
@@ -75,46 +110,66 @@ fun TerminalPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalTraceColors.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(26.dp)
     val bgBrush = if (backgroundColor != null) {
-        Brush.verticalGradient(listOf(backgroundColor.copy(alpha = 0.85f), backgroundColor.copy(alpha = 0.72f)))
+        Brush.verticalGradient(listOf(backgroundColor.copy(alpha = 0.86f), backgroundColor.copy(alpha = 0.74f)))
     } else {
-        Brush.verticalGradient(
+        Brush.linearGradient(
             colors = listOf(
-                colors.bgElevated.copy(alpha = 0.62f),
-                colors.bgPanel.copy(alpha = 0.56f),
-                colors.glassDeep.copy(alpha = 0.68f)
+                colors.bgElevated.copy(alpha = if (colors.isLight) 0.78f else 0.72f),
+                colors.bgPanel.copy(alpha = if (colors.isLight) 0.74f else 0.68f),
+                colors.glassDeep.copy(alpha = if (colors.isLight) 0.76f else 0.74f)
             )
         )
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(bgBrush)
+            // Outer soft frosted edge halo simulating thick cold glass
             .border(
-                width = 1.dp,
+                width = 4.dp,
+                color = colors.glowBlue.copy(alpha = if (colors.isLight) 0.20f else 0.24f),
+                shape = shape
+            )
+            // Crisp specular frosted ice-blue rim outline
+            .border(
+                width = 1.4.dp,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        colors.glassHighlight.copy(alpha = 0.42f),
-                        colors.border.copy(alpha = 0.34f),
-                        colors.primary.copy(alpha = 0.22f)
+                        colors.glassHighlight.copy(alpha = if (colors.isLight) 0.78f else 0.72f),
+                        colors.border.copy(alpha = if (colors.isLight) 0.60f else 0.54f),
+                        colors.glassHighlight.copy(alpha = if (colors.isLight) 0.64f else 0.62f)
                     )
                 ),
                 shape = shape
             )
-            .padding(14.dp)
     ) {
-        if (title != null) {
-            Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                color = colors.primary,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            colors.glowBlue.copy(alpha = if (colors.isLight) 0.06f else 0.14f),
+                            Color.Transparent
+                        )
+                    )
+                )
+                .padding(16.dp)
+        ) {
+            if (title != null) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = if (colors.isLight) colors.primary else colors.glassHighlight,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+            }
+            content()
         }
-        content()
     }
 }
 
@@ -129,24 +184,36 @@ fun TerminalButton(
 ) {
     val colors = LocalTraceColors.current
     val context = LocalContext.current
+    val isPrimaryAction = accentColor == null
     val baseAccent = accentColor ?: colors.primary
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(24.dp)
 
     val fillBrush = when {
         !enabled -> Brush.verticalGradient(
-            listOf(colors.bgElevated.copy(alpha = 0.30f), colors.glassDeep.copy(alpha = 0.30f))
+            listOf(colors.bgElevated.copy(alpha = 0.28f), colors.glassDeep.copy(alpha = 0.28f))
+        )
+        isPrimaryAction && !colors.isLight -> Brush.verticalGradient(
+            if (isPressed) {
+                listOf(colors.glassHighlight, colors.primary)
+            } else {
+                listOf(
+                    colors.primary.copy(alpha = 0.94f),
+                    colors.info.copy(alpha = 0.84f)
+                )
+            }
         )
         isPressed -> Brush.verticalGradient(
             listOf(baseAccent.copy(alpha = 0.95f), baseAccent.copy(alpha = 0.80f))
         )
         else -> Brush.verticalGradient(
-            listOf(baseAccent.copy(alpha = 0.26f), baseAccent.copy(alpha = 0.14f))
+            listOf(baseAccent.copy(alpha = 0.24f), colors.bgElevated.copy(alpha = 0.30f))
         )
     }
     val textColor = when {
         !enabled -> colors.textMuted
+        isPrimaryAction && !colors.isLight -> colors.onPrimaryInverted
         isPressed -> colors.onPrimaryInverted
         colors.isLight -> colors.primary
         else -> colors.glassHighlight
@@ -154,8 +221,8 @@ fun TerminalButton(
     val borderBrush = if (enabled) {
         Brush.verticalGradient(
             listOf(
-                colors.glassHighlight.copy(alpha = 0.55f),
-                baseAccent.copy(alpha = 0.45f)
+                colors.glassHighlight.copy(alpha = if (isPrimaryAction) 0.90f else 0.68f),
+                baseAccent.copy(alpha = if (isPrimaryAction) 0.72f else 0.54f)
             )
         )
     } else {
@@ -169,7 +236,12 @@ fun TerminalButton(
             .height(48.dp)
             .clip(shape)
             .background(fillBrush)
-            .border(1.dp, borderBrush, shape)
+            .border(
+                width = if (isPrimaryAction && enabled) 2.5.dp else 1.2.dp,
+                color = if (isPrimaryAction && enabled) colors.glowBlue.copy(alpha = 0.32f) else Color.Transparent,
+                shape = shape
+            )
+            .border(1.2.dp, borderBrush, shape)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -179,12 +251,12 @@ fun TerminalButton(
                 onClick()
             }
             .let { if (testTag != null) it.testTag(testTag) else it }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = cleanLabel.uppercase(),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -207,36 +279,43 @@ fun TerminalInputField(
     testTag: String? = null
 ) {
     val colors = LocalTraceColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = colors.textMuted,
-            modifier = Modifier.padding(start = 4.dp, bottom = 5.dp)
+            modifier = Modifier.padding(start = 6.dp, bottom = 5.dp)
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(colors.glassDeep.copy(alpha = 0.72f))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.glassDeep.copy(alpha = 0.78f),
+                            colors.bgPanel.copy(alpha = 0.62f)
+                        )
+                    )
+                )
                 .border(
-                    width = 1.dp,
+                    width = 1.2.dp,
                     brush = Brush.verticalGradient(
                         listOf(
-                            colors.glassHighlight.copy(alpha = 0.28f),
-                            colors.border.copy(alpha = 0.45f)
+                            colors.glassHighlight.copy(alpha = 0.42f),
+                            colors.border.copy(alpha = 0.52f)
                         )
                     ),
                     shape = shape
                 )
-                .padding(horizontal = 14.dp, vertical = 13.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textMuted.copy(alpha = 0.65f)
+                    color = colors.textMuted.copy(alpha = 0.70f)
                 )
             }
             BasicTextField(

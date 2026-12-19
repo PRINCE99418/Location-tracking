@@ -32,6 +32,7 @@ import net.tracenet.app.domain.FootprintScoreResult
 import net.tracenet.app.domain.FootprintScorer
 import net.tracenet.app.domain.NormalizedPhone
 import net.tracenet.app.domain.PhoneNormalizer
+import net.tracenet.app.domain.WhatsAppOsintEngine
 import net.tracenet.app.network.NetworkMonitor
 import net.tracenet.app.registry.AdapterOutcome
 import net.tracenet.app.registry.AdapterStatus
@@ -143,6 +144,7 @@ data class PipelineUiState(
 class PipelineViewModel @Inject constructor(
     private val registryLoader: RegistryLoader,
     private val httpAdapter: GenericHttpAdapter,
+    private val whatsAppOsintEngine: WhatsAppOsintEngine,
     private val lookupRepository: LookupRepository,
     private val auditLogRepository: AuditLogRepository
 ) : ViewModel() {
@@ -182,24 +184,31 @@ class PipelineViewModel @Inject constructor(
                 )
 
                 val hlrRow = rows.firstOrNull { it.spec?.platform == PlatformType.CARRIER_HLR }
-                val waRow = rows.firstOrNull { it.spec?.platform == PlatformType.WHATSAPP }
+                val geoRow = rows.firstOrNull { it.id == "geoip_ipwhois" && it.status == RegistryRowStatus.READY }
                 val footprintRows = rows.filter { it.spec?.platform?.isFootprintPlatform == true }
-                val totalSteps = 2 + footprintRows.size.coerceAtLeast(1)
+                val readyFootprintRows = footprintRows.filter { it.spec != null && it.status == RegistryRowStatus.READY }
+                val unconfiguredRows = footprintRows.filter { it.spec == null || it.status != RegistryRowStatus.READY }
+                val totalSteps = 3 + readyFootprintRows.size.coerceAtLeast(1)
                 var completedSteps = 0
 
                 fun appendStep(line: String, inc: Boolean = true) {
                     if (inc) completedSteps++
-                    val pct = (completedSteps.toFloat() / totalSteps.toFloat()).coerceIn(0.05f, 0.98f)
+                    val pct = (completedSteps.toFloat() / totalSteps.toFloat()).coerceIn(0.08f, 0.96f)
                     _state.value = _state.value.copy(
                         progress = pct,
                         logs = _state.value.logs + line
                     )
                 }
 
-                // M1: HLR
-                val hlrOutcome = hlrRow?.spec?.let { httpAdapter.execute(it, vars) }
-                val hlrStatusLabel = hlrOutcome?.status?.name ?: (hlrRow?.status?.name ?: "NO_KEY")
-                appendStep("> [M1] carrier_hlr -> $hlrStatusLabel")
+                // M1: Carrier / HLR (live API if READY, otherwise real keyless local E.164 prefix DB)
+                val hlrOutcome = if (hlrRow?.spec != null && hlrRow.status == RegistryRowStatus.READY) {
+                    httpAdapter.execute(hlrRow.spec, vars)
+                } else null
+                if (hlrOutcome?.status == AdapterStatus.FOUND) {
+                    appendStep("> [M1] carrier_hlr -> FOUND (${hlrOutcome.profile?.name.orEmpty()})")
+                } else {
+                    appendStep("> [M1] carrier_prefix_db -> READY (${normalized.approxCarrier} · ${normalized.countryName})")
+                }
 
                 val carrier = hlrOutcome?.profile?.name?.takeIf { it.isNotBlank() } ?: normalized.approxCarrier
                 val circle = hlrOutcome?.profile?.region?.takeIf { it.isNotBlank() } ?: normalized.approxCircle
@@ -208,84 +217,179 @@ class PipelineViewModel @Inject constructor(
                 val roaming = hlrOutcome?.profile?.extra?.get("roaming")?.equals("true", true) ?: false
                 val hlrConfidence = if (hlrOutcome?.status == AdapterStatus.FOUND) {
                     hlrOutcome.profile?.confidence ?: 0.85f
+                } else if (normalized.approxCarrier != "ITU-T E.164 ALLOC") {
+                    0.65f
                 } else {
                     0.45f
                 }
 
-                // M2: WhatsApp
-                val waOutcome = waRow?.spec?.let { httpAdapter.execute(it, vars) }
-                val waStatus = waOutcome?.status?.name ?: (waRow?.status?.name ?: "NO_KEY")
-                appendStep("> [M2] whatsapp -> $waStatus")
+                // M2: WhatsApp OSINT (live RapidAPI if key configured, otherwise verified wa.me deep-link)
+                val waReport = whatsAppOsintEngine.inspect(normalized.e164, defaultCountryCode)
+                val waFoundLive = waReport.apiMode == "LIVE_RAPIDAPI" &&
+                    waReport.endpoints.any { it.status == "FOUND" }
+                val waStatusLabel = when {
+                    waFoundLive -> "FOUND"
+                    waReport.apiMode == "LIVE_RAPIDAPI" -> "CHECKED"
+                    else -> "LINK_READY"
+                }
+                appendStep(
+                    if (waReport.apiMode == "LIVE_RAPIDAPI") {
+                        "> [M2] whatsapp_osint -> $waStatusLabel (LIVE RAPIDAPI)"
+                    } else {
+                        "> [M2] whatsapp_direct -> LINK_READY (${waReport.waMeUrl})"
+                    }
+                )
 
                 val waEntity = WaProfileEntity(
                     e164 = normalized.e164,
-                    exists = waOutcome?.profile?.registered == true,
-                    displayName = waOutcome?.profile?.name.orEmpty(),
-                    about = waOutcome?.profile?.extra?.get("about").orEmpty(),
-                    photoUrl = waOutcome?.profile?.photoUrl.orEmpty(),
-                    privacyRestricted = waOutcome?.status == AdapterStatus.FOUND &&
-                        waOutcome.profile?.name.isNullOrBlank() &&
-                        waOutcome.profile?.photoUrl.isNullOrBlank(),
-                    confidence = waOutcome?.profile?.confidence ?: 0f,
-                    status = waStatus,
+                    exists = waFoundLive,
+                    displayName = if (waReport.isBusiness == true) "WhatsApp Business" else "",
+                    about = waReport.aboutText,
+                    photoUrl = "",
+                    privacyRestricted = waReport.apiMode == "LIVE_RAPIDAPI" && !waFoundLive,
+                    confidence = if (waFoundLive) 0.9f else 0.35f,
+                    status = waStatusLabel,
                     fetchedAt = System.currentTimeMillis()
                 )
                 lookupRepository.saveWaProfile(waEntity)
 
-                // M3: Footprint (bounded concurrency = 4)
+                // M3a: Live Keyless Network Context (ipwho.is)
+                val geoOutcome = geoRow?.spec?.let { httpAdapter.execute(it, mapOf("ip" to "")) }
+                if (geoOutcome?.status == AdapterStatus.FOUND) {
+                    val loc = listOf(geoOutcome.profile?.city, geoOutcome.profile?.region)
+                        .filter { !it.isNullOrBlank() }
+                        .joinToString(", ")
+                        .ifBlank { geoOutcome.profile?.extra?.get("country").orEmpty() }
+                    val org = geoOutcome.profile?.extra?.get("org").orEmpty().ifBlank {
+                        geoOutcome.profile?.extra?.get("isp").orEmpty()
+                    }
+                    appendStep("> [M3] geoip_ipwhois -> FOUND ($loc ${if (org.isNotBlank()) "· $org" else ""})".trim())
+                } else {
+                    appendStep("> [M3] geoip_ipwhois -> SKIPPED (offline or unreachable)")
+                }
+
+                // M3b: Execute any user-configured READY footprint adapters
                 val semaphore = Semaphore(4)
-                val footprintEntities = coroutineScope {
-                    footprintRows.map { row ->
+                val readyEntities = coroutineScope {
+                    readyFootprintRows.map { row ->
                         async {
                             semaphore.withPermit {
-                                val spec = row.spec
-                                if (spec == null || row.status != RegistryRowStatus.READY) {
-                                    val st = row.status.name
-                                    appendStep("> [M3] ${row.id} -> $st")
-                                    FootprintEntity(
-                                        e164 = normalized.e164,
-                                        adapterId = row.id,
-                                        platform = row.platformName,
-                                        status = st,
-                                        displayValue = "",
-                                        username = "",
-                                        photoUrl = "",
-                                        city = "",
-                                        region = "",
-                                        confidence = 0f,
-                                        sourceNotes = row.notes,
-                                        rawJson = "",
-                                        fetchedAt = System.currentTimeMillis()
-                                    )
-                                } else {
-                                    val outcome = httpAdapter.execute(spec, vars)
-                                    appendStep("> [M3] ${spec.id} -> ${outcome.status.name}")
-                                    val p = outcome.profile
-                                    FootprintEntity(
-                                        e164 = normalized.e164,
-                                        adapterId = spec.id,
-                                        platform = spec.platform.name.lowercase(),
-                                        status = outcome.status.name,
-                                        displayValue = p?.name?.ifBlank { p.username }.orEmpty(),
-                                        username = p?.username.orEmpty(),
-                                        photoUrl = p?.photoUrl.orEmpty(),
-                                        city = p?.city.orEmpty(),
-                                        region = p?.region.orEmpty(),
-                                        confidence = p?.confidence ?: 0f,
-                                        sourceNotes = spec.notes,
-                                        rawJson = outcome.rawJson.take(1024),
-                                        fetchedAt = System.currentTimeMillis()
-                                    )
-                                }
+                                val spec = row.spec!!
+                                val outcome = httpAdapter.execute(spec, vars)
+                                appendStep("> [M3] ${spec.id} -> ${outcome.status.name}")
+                                val p = outcome.profile
+                                FootprintEntity(
+                                    e164 = normalized.e164,
+                                    adapterId = spec.id,
+                                    platform = spec.platform.name.lowercase(),
+                                    status = outcome.status.name,
+                                    displayValue = p?.name?.ifBlank { p.username }.orEmpty(),
+                                    username = p?.username.orEmpty(),
+                                    photoUrl = p?.photoUrl.orEmpty(),
+                                    city = p?.city.orEmpty(),
+                                    region = p?.region.orEmpty(),
+                                    confidence = p?.confidence ?: 0f,
+                                    sourceNotes = spec.notes,
+                                    rawJson = outcome.rawJson.take(1024),
+                                    fetchedAt = System.currentTimeMillis()
+                                )
                             }
                         }
                     }.awaitAll()
                 }
+
+                val localEntities = listOfNotNull(
+                    FootprintEntity(
+                        e164 = normalized.e164,
+                        adapterId = "carrier_prefix_db",
+                        platform = "carrier_hlr",
+                        status = if (hlrOutcome?.status == AdapterStatus.FOUND) "FOUND" else "READY",
+                        displayValue = carrier,
+                        username = normalized.countryIso,
+                        photoUrl = "",
+                        city = normalized.countryName,
+                        region = circle,
+                        confidence = hlrConfidence,
+                        sourceNotes = "Local ITU-T / national operator prefix database",
+                        rawJson = "",
+                        fetchedAt = System.currentTimeMillis()
+                    ),
+                    geoOutcome?.takeIf { it.status == AdapterStatus.FOUND }?.let { g ->
+                        FootprintEntity(
+                            e164 = normalized.e164,
+                            adapterId = "geoip_ipwhois",
+                            platform = "geoip",
+                            status = "FOUND",
+                            displayValue = g.profile?.extra?.get("org").orEmpty().ifBlank { g.profile?.extra?.get("isp").orEmpty() },
+                            username = g.profile?.extra?.get("asn").orEmpty(),
+                            photoUrl = "",
+                            city = g.profile?.city.orEmpty(),
+                            region = g.profile?.region.orEmpty(),
+                            confidence = 0.85f,
+                            sourceNotes = "Live keyless network context (ipwho.is)",
+                            rawJson = g.rawJson.take(1024),
+                            fetchedAt = System.currentTimeMillis()
+                        )
+                    }
+                )
+
+                val skippedEntities = unconfiguredRows.map { row ->
+                    FootprintEntity(
+                        e164 = normalized.e164,
+                        adapterId = row.id,
+                        platform = row.platformName,
+                        status = row.status.name,
+                        displayValue = "",
+                        username = "",
+                        photoUrl = "",
+                        city = "",
+                        region = "",
+                        confidence = 0f,
+                        sourceNotes = row.notes,
+                        rawJson = "",
+                        fetchedAt = System.currentTimeMillis()
+                    )
+                }
+
+                if (unconfiguredRows.isNotEmpty()) {
+                    appendStep(
+                        "> [OPT] ${unconfiguredRows.size} optional API adapter(s) awaiting user key (not queried)",
+                        inc = false
+                    )
+                    appendStep(
+                        "> [TIP] Tap CONFIGURE KEYS to add HLR_API_KEY / RAPIDAPI_WA_KEY",
+                        inc = false
+                    )
+                }
+
+                val footprintEntities = localEntities + readyEntities + skippedEntities
                 lookupRepository.saveFootprint(footprintEntities)
 
-                val score = FootprintScorer.compute(footprintEntities)
+                val scoredItems = readyEntities + listOfNotNull(
+                    if (waFoundLive) FootprintEntity(
+                        e164 = normalized.e164,
+                        adapterId = "whatsapp_osint",
+                        platform = "whatsapp",
+                        status = "FOUND",
+                        displayValue = waEntity.displayName,
+                        username = "",
+                        photoUrl = "",
+                        city = "",
+                        region = "",
+                        confidence = 0.9f,
+                        sourceNotes = "RapidAPI WhatsApp-OSINT",
+                        rawJson = "",
+                        fetchedAt = System.currentTimeMillis()
+                    ) else null
+                )
+                val score = FootprintScorer.compute(scoredItems)
                 val summaryName = waEntity.displayName.ifBlank {
-                    footprintEntities.firstOrNull { it.displayValue.isNotBlank() }?.displayValue.orEmpty()
+                    readyEntities.firstOrNull { it.displayValue.isNotBlank() }?.displayValue.orEmpty()
+                }
+                val doneLine = if (scoredItems.isEmpty()) {
+                    "> DONE // LOCAL TELEMETRY READY ($carrier · ${normalized.countryIso})"
+                } else {
+                    "> DONE // SCORE=${score.score}/100 (${score.verdict})"
                 }
 
                 lookupRepository.saveLookup(
@@ -303,7 +407,7 @@ class PipelineViewModel @Inject constructor(
                         isExact = hlrOutcome?.status == AdapterStatus.FOUND,
                         footprintScore = score.score,
                         summaryName = summaryName,
-                        sourceLabel = "HLR"
+                        sourceLabel = if (hlrOutcome?.status == AdapterStatus.FOUND) "HLR" else "LOCAL_DB"
                     )
                 )
 
@@ -313,14 +417,14 @@ class PipelineViewModel @Inject constructor(
                     target = normalized.e164,
                     adapterId = "batch_engine",
                     status = "READY",
-                    message = "Pipeline finished: carrier=$carrier, footprint_score=${score.score}"
+                    message = "Pipeline finished: carrier=$carrier, wa=$waStatusLabel, footprint_score=${score.score}"
                 )
 
                 _state.value = _state.value.copy(
                     progress = 1f,
                     isRunning = false,
                     isComplete = true,
-                    logs = _state.value.logs + "> DONE // SCORE=${score.score}/100 (${score.verdict})"
+                    logs = _state.value.logs + doneLine
                 )
             } catch (_: CancellationException) {
                 _state.value = _state.value.copy(

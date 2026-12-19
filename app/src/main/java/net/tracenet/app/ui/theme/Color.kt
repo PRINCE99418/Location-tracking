@@ -8,22 +8,22 @@ import androidx.compose.ui.graphics.Color
  * Hex color values are defined exclusively in this file.
  */
 object TraceColors {
-    // ─── Dark Arctic Ice-Blue Glass (Reference Image Palette) ───
-    val BgRoot = Color(0xFF0A1117)        // Deep obsidian slate-navy backdrop
-    val BgPanel = Color(0xFF162938)       // Frosted arctic glass card base
-    val BgElevated = Color(0xFF213C50)    // Lighter frosted glass surface
-    val GlassDeep = Color(0xFF0E1B26)     // Deep ice gradient anchor
-    val GlassHighlight = Color(0xFFD8F3FC)// Specular ice rim & frost crystal glint
-    val GlowBlue = Color(0xFF4284A8)      // Ambient glacier-blue glass mist glow
-    val Border = Color(0xFF5A8CA8)        // Frosted glass edge border
-    val Primary = Color(0xFFA8E3F6)       // Bright glacier-ice cyan accent
-    val PrimaryDim = Color(0xFF69A8C4)    // Soft frosted steel-cyan
+    // ─── Dark Arctic Ice-Blue Glass (Exact Reference Image Palette) ───
+    val BgRoot = Color(0xFF0E1317)        // Deep charcoal-obsidian matte backdrop
+    val BgPanel = Color(0xFF1E394B)       // Frosted arctic slate-blue glass interior
+    val BgElevated = Color(0xFF2B5066)    // Lighter frosted mist-blue glass layer
+    val GlassDeep = Color(0xFF152938)     // Deeper slate-navy ice gradient anchor
+    val GlassHighlight = Color(0xFFD9F3FC)// Crisp specular ice rim & frost crystal glint
+    val GlowBlue = Color(0xFF5FA3C4)      // Inner frosted glacier-blue mist halo
+    val Border = Color(0xFF7FC4E0)        // Luminous ice-blue frosted glass outline
+    val Primary = Color(0xFFB3E4F4)       // Pale luminous glacier-cyan action pill
+    val PrimaryDim = Color(0xFF7AB9D6)    // Soft frosted steel-cyan
     val Warn = Color(0xFFF3C87D)          // Soft frosted amber
     val Danger = Color(0xFFF2808A)        // Soft frosted coral-red
-    val Info = Color(0xFF7ECAE8)          // Clear arctic sky-blue
-    val Text = Color(0xFFEBF7FD)          // Crisp frosty white-blue text
-    val TextMuted = Color(0xFF8AA7BA)     // Cool slate-ice secondary text
-    val Black = Color(0xFF09131A)         // Deep slate ink on solid ice buttons
+    val Info = Color(0xFF8CD2EC)          // Clear frosted sky-blue
+    val Text = Color(0xFFEAF6FC)          // Crisp frosty white-blue text
+    val TextMuted = Color(0xFF99B9CB)     // Cool slate-ice secondary text
+    val Black = Color(0xFF0F222E)         // Deep slate ink on luminous ice pills
 
     // ─── Light Arctic Ice-Blue Glass (Daylight Fallback) ───
     val LightBgRoot = Color(0xFFE7F2F8)        // Bright glacier mist backdrop

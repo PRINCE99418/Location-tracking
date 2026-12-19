@@ -247,4 +247,11 @@
     <string name="theme_mode_dynamic">DYNAMIC</string>
     <string name="theme_mode_dark">ICE DARK</string>
     <string name="theme_mode_light">ICE LIGHT</string>
+
+    <!-- WhatsApp OSINT -->
+    <string name="osint_tab_wa">WA OSINT</string>
+    <string name="wa_osint_card_title">WHATSAPP-OSINT · RAPIDAPI + LOCAL</string>
+    <string name="wa_osint_key_hint">Runs in Keyless Local mode immediately (E.164 check, region hint, wa.me link &amp; QR). Paste your own RapidAPI key for whatsapp-osint.p.rapidapi.com (stored encrypted on-device) or set RAPIDAPI_WA_KEY in AI Studio Secrets for live profile, about, business &amp; privacy checks.</string>
+    <string name="wa_osint_phone_label">TARGET WHATSAPP NUMBER (E.164)</string>
+    <string name="wa_osint_run_btn">[ RUN WA OSINT ]</string>
 </resources>

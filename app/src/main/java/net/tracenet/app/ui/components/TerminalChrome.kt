@@ -70,14 +70,15 @@ fun TerminalShellOverlay(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        colors.glassDeep,
                         colors.bgRoot,
-                        colors.glassDeep
+                        colors.glassDeep,
+                        colors.bgPanel.copy(alpha = if (colors.isLight) 0.92f else 0.88f),
+                        colors.bgRoot
                     )
                 )
             )
     ) {
-        // Pure frosted ice-blue ambient aura, subtle frost ferns & trapped bubbles (no characters)
+        // Pure frosted ice-blue glass: faceted ice, inner rim glow, frost ferns, cracks & bubbles
         ArcticGlassBackdrop(modifier = Modifier.fillMaxSize())
         content()
     }
@@ -90,83 +91,169 @@ fun ArcticGlassBackdrop(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
 
-        // Ambient glacier-blue translucent mist glows
+        // Subtle low-poly crystalline ice facets underneath the frost
+        val facetAlpha = if (colors.isLight) 0.14f else 0.16f
+        val facets = listOf(
+            Triple(Offset(0f, 0f), Offset(w * 0.56f, 0f), Offset(w * 0.24f, h * 0.28f)) to colors.bgElevated.copy(alpha = facetAlpha * 1.1f),
+            Triple(Offset(w * 0.56f, 0f), Offset(w, 0f), Offset(w * 0.68f, h * 0.30f)) to colors.glowBlue.copy(alpha = facetAlpha * 0.85f),
+            Triple(Offset(0f, h * 0.22f), Offset(w * 0.40f, h * 0.44f), Offset(0f, h * 0.68f)) to colors.glassDeep.copy(alpha = facetAlpha * 1.4f),
+            Triple(Offset(w, h * 0.18f), Offset(w * 0.62f, h * 0.50f), Offset(w, h * 0.72f)) to colors.bgElevated.copy(alpha = facetAlpha * 1.2f),
+            Triple(Offset(w * 0.26f, h * 0.52f), Offset(w * 0.72f, h * 0.46f), Offset(w * 0.48f, h * 0.88f)) to colors.glowBlue.copy(alpha = facetAlpha * 0.65f),
+            Triple(Offset(0f, h * 0.74f), Offset(w * 0.48f, h * 0.88f), Offset(0f, h)) to colors.bgElevated.copy(alpha = facetAlpha),
+            Triple(Offset(w * 0.48f, h * 0.88f), Offset(w, h * 0.70f), Offset(w, h)) to colors.glowBlue.copy(alpha = facetAlpha * 0.9f)
+        )
+        facets.forEach { (pts, col) ->
+            val path = Path().apply {
+                moveTo(pts.first.x, pts.first.y)
+                lineTo(pts.second.x, pts.second.y)
+                lineTo(pts.third.x, pts.third.y)
+                close()
+            }
+            drawPath(path = path, color = col)
+            drawPath(
+                path = path,
+                color = colors.glassHighlight.copy(alpha = if (colors.isLight) 0.06f else 0.035f),
+                style = Stroke(width = 0.6.dp.toPx())
+            )
+        }
+
+        // Ambient frosted glacier-blue mist blooms matching the reference corners
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(
-                    colors.glowBlue.copy(alpha = 0.28f),
-                    Color.Transparent
-                ),
-                center = Offset(w * 0.14f, h * 0.08f),
+                colors = listOf(colors.glowBlue.copy(alpha = if (colors.isLight) 0.28f else 0.40f), Color.Transparent),
+                center = Offset(w * 0.08f, h * 0.06f),
+                radius = w * 0.82f
+            ),
+            radius = w * 0.82f,
+            center = Offset(w * 0.08f, h * 0.06f)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colors.glowBlue.copy(alpha = if (colors.isLight) 0.26f else 0.36f), Color.Transparent),
+                center = Offset(w * 0.94f, h * 0.14f),
+                radius = w * 0.68f
+            ),
+            radius = w * 0.68f,
+            center = Offset(w * 0.94f, h * 0.14f)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colors.primary.copy(alpha = if (colors.isLight) 0.22f else 0.30f), Color.Transparent),
+                center = Offset(w * 0.92f, h * 0.86f),
                 radius = w * 0.72f
             ),
             radius = w * 0.72f,
-            center = Offset(w * 0.14f, h * 0.08f)
+            center = Offset(w * 0.92f, h * 0.86f)
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(
-                    colors.primary.copy(alpha = 0.18f),
-                    Color.Transparent
-                ),
-                center = Offset(w * 0.90f, h * 0.86f),
-                radius = w * 0.65f
+                colors = listOf(colors.glowBlue.copy(alpha = if (colors.isLight) 0.20f else 0.28f), Color.Transparent),
+                center = Offset(w * 0.08f, h * 0.92f),
+                radius = w * 0.64f
             ),
-            radius = w * 0.65f,
-            center = Offset(w * 0.90f, h * 0.86f)
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    colors.glowBlue.copy(alpha = 0.16f),
-                    Color.Transparent
-                ),
-                center = Offset(w * 0.78f, h * 0.24f),
-                radius = w * 0.48f
-            ),
-            radius = w * 0.48f,
-            center = Offset(w * 0.78f, h * 0.24f)
+            radius = w * 0.64f,
+            center = Offset(w * 0.08f, h * 0.92f)
         )
 
-        // Delicate crystalline frost ferns in corners (pure botanical ice geometry)
-        val frostColor = if (colors.isLight) colors.primary.copy(alpha = 0.14f) else colors.glassHighlight.copy(alpha = 0.18f)
-        drawFrostFern(Offset(w, h * 0.02f), length = w * 0.22f, angleDeg = 148f, color = frostColor, depth = 2)
-        drawFrostFern(Offset(w * 0.94f, h * 0.0f), length = w * 0.16f, angleDeg = 122f, color = frostColor, depth = 2)
-        drawFrostFern(Offset(0f, h * 0.06f), length = w * 0.14f, angleDeg = 35f, color = frostColor.copy(alpha = frostColor.alpha * 0.72f), depth = 2)
-        drawFrostFern(Offset(0f, h * 0.94f), length = w * 0.15f, angleDeg = -36f, color = frostColor.copy(alpha = frostColor.alpha * 0.72f), depth = 2)
+        // Frosted inner perimeter edge glow framing the full viewport
+        val edgeGlowAlpha = if (colors.isLight) 0.16f else 0.18f
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(colors.border.copy(alpha = edgeGlowAlpha), Color.Transparent),
+                startX = 0f,
+                endX = w * 0.12f
+            )
+        )
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, colors.border.copy(alpha = edgeGlowAlpha)),
+                startX = w * 0.88f,
+                endX = w
+            )
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(colors.glassHighlight.copy(alpha = edgeGlowAlpha * 0.9f), Color.Transparent),
+                startY = 0f,
+                endY = h * 0.06f
+            )
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, colors.border.copy(alpha = edgeGlowAlpha * 1.1f)),
+                startY = h * 0.93f,
+                endY = h
+            )
+        )
 
-        // Fine crystalline ice fracture lines
+        // Delicate crystalline frost ferns creeping from corners (matching screenshot top-right & top-left)
+        val frostColor = if (colors.isLight) colors.primary.copy(alpha = 0.18f) else colors.glassHighlight.copy(alpha = 0.26f)
+        drawFrostFern(Offset(w, h * 0.02f), length = w * 0.28f, angleDeg = 146f, color = frostColor, depth = 3)
+        drawFrostFern(Offset(w * 0.92f, 0f), length = w * 0.20f, angleDeg = 118f, color = frostColor.copy(alpha = frostColor.alpha * 0.85f), depth = 2)
+        drawFrostFern(Offset(0f, h * 0.05f), length = w * 0.17f, angleDeg = 34f, color = frostColor.copy(alpha = frostColor.alpha * 0.78f), depth = 2)
+        drawFrostFern(Offset(0f, h * 0.95f), length = w * 0.18f, angleDeg = -34f, color = frostColor.copy(alpha = frostColor.alpha * 0.70f), depth = 2)
+        drawFrostFern(Offset(w, h * 0.92f), length = w * 0.16f, angleDeg = -142f, color = frostColor.copy(alpha = frostColor.alpha * 0.65f), depth = 2)
+
+        // Fine jagged white crystalline ice fracture lines
+        val crackColor = if (colors.isLight) colors.border.copy(alpha = 0.28f) else colors.glassHighlight.copy(alpha = 0.26f)
         val crackPath = Path().apply {
-            moveTo(0f, h * 0.34f)
-            lineTo(w * 0.08f, h * 0.35f)
-            lineTo(w * 0.14f, h * 0.335f)
-            moveTo(w * 0.72f, h * 0.14f)
-            lineTo(w * 0.84f, h * 0.09f)
-            lineTo(w * 0.97f, h * 0.03f)
-            moveTo(w * 0.28f, h * 0.86f)
-            lineTo(w * 0.36f, h * 0.94f)
-            lineTo(w * 0.40f, h)
+            // Top-right sweeping crack
+            moveTo(w * 0.66f, h * 0.15f)
+            lineTo(w * 0.75f, h * 0.11f)
+            lineTo(w * 0.86f, h * 0.07f)
+            lineTo(w * 0.98f, h * 0.015f)
+            // Mid-left hairline fracture
+            moveTo(0f, h * 0.36f)
+            lineTo(w * 0.09f, h * 0.37f)
+            lineTo(w * 0.15f, h * 0.355f)
+            moveTo(w * 0.09f, h * 0.37f)
+            lineTo(w * 0.11f, h * 0.40f)
+            // Lower sweeping arc crack
+            moveTo(w * 0.30f, h * 0.79f)
+            lineTo(w * 0.37f, h * 0.87f)
+            lineTo(w * 0.41f, h * 0.96f)
+            lineTo(w * 0.43f, h)
         }
         drawPath(
             path = crackPath,
-            color = if (colors.isLight) colors.border.copy(alpha = 0.20f) else colors.glassHighlight.copy(alpha = 0.11f),
-            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+            color = crackColor,
+            style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round)
         )
 
-        // Subtle trapped air bubbles & ice specks
+        // Crisp subtle horizontal specular hairline glints inside the ice
+        val glintColor = colors.glassHighlight.copy(alpha = if (colors.isLight) 0.16f else 0.19f)
+        listOf(
+            Triple(0.18f, 0.71f, 0.08f),
+            Triple(0.28f, 0.72f, 0.04f),
+            Triple(0.76f, 0.70f, 0.06f),
+            Triple(0.10f, 0.83f, 0.05f),
+            Triple(0.45f, 0.89f, 0.05f)
+        ).forEach { (fx, fy, fw) ->
+            drawLine(
+                color = glintColor,
+                start = Offset(w * fx, h * fy),
+                end = Offset(w * (fx + fw), h * fy),
+                strokeWidth = 1.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+
+        // Trapped micro air bubbles with crisp rim highlight
         val bubbles = listOf(
             Triple(0.18f, 0.16f, 2.2f),
-            Triple(0.62f, 0.11f, 3.0f),
-            Triple(0.64f, 0.13f, 1.8f),
-            Triple(0.66f, 0.10f, 1.4f),
-            Triple(0.76f, 0.28f, 2.6f),
-            Triple(0.24f, 0.56f, 1.8f),
-            Triple(0.84f, 0.62f, 2.4f),
-            Triple(0.12f, 0.78f, 2.0f),
-            Triple(0.55f, 0.82f, 1.6f),
-            Triple(0.88f, 0.90f, 2.8f)
+            Triple(0.56f, 0.10f, 2.8f),
+            Triple(0.58f, 0.12f, 1.8f),
+            Triple(0.60f, 0.09f, 1.5f),
+            Triple(0.54f, 0.13f, 1.3f),
+            Triple(0.75f, 0.27f, 2.4f),
+            Triple(0.21f, 0.56f, 2.0f),
+            Triple(0.84f, 0.62f, 2.6f),
+            Triple(0.14f, 0.76f, 2.1f),
+            Triple(0.50f, 0.82f, 1.8f),
+            Triple(0.86f, 0.88f, 2.8f),
+            Triple(0.82f, 0.91f, 1.5f)
         )
-        val bubbleRim = if (colors.isLight) colors.primary.copy(alpha = 0.22f) else colors.glassHighlight.copy(alpha = 0.18f)
+        val bubbleRim = if (colors.isLight) colors.primary.copy(alpha = 0.26f) else colors.glassHighlight.copy(alpha = 0.34f)
         bubbles.forEach { (fx, fy, rDp) ->
             val center = Offset(w * fx, h * fy)
             val r = rDp.dp.toPx()
@@ -177,9 +264,9 @@ fun ArcticGlassBackdrop(modifier: Modifier = Modifier) {
                 style = Stroke(width = 0.9.dp.toPx())
             )
             drawCircle(
-                color = colors.primary.copy(alpha = 0.08f),
-                radius = r * 0.55f,
-                center = center + Offset(-r * 0.2f, -r * 0.2f)
+                color = colors.glassHighlight.copy(alpha = if (colors.isLight) 0.12f else 0.20f),
+                radius = r * 0.42f,
+                center = center + Offset(-r * 0.24f, -r * 0.24f)
             )
         }
     }
@@ -192,7 +279,7 @@ private fun DrawScope.drawFrostFern(
     color: Color,
     depth: Int
 ) {
-    if (depth <= 0 || length < 6f) return
+    if (depth <= 0 || length < 5f) return
     val rad = angleDeg * (PI / 180.0)
     val end = Offset(
         x = start.x + (cos(rad) * length).toFloat(),
@@ -202,15 +289,15 @@ private fun DrawScope.drawFrostFern(
         color = color,
         start = start,
         end = end,
-        strokeWidth = (depth * 0.7f).dp.toPx(),
+        strokeWidth = (depth * 0.6f).dp.toPx(),
         cap = StrokeCap.Round
     )
-    val branchPoints = listOf(0.35f, 0.62f, 0.84f)
+    val branchPoints = listOf(0.28f, 0.54f, 0.78f)
     branchPoints.forEach { t ->
         val p = Offset(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t)
-        val branchLen = length * (0.42f - t * 0.15f)
-        drawFrostFern(p, branchLen, angleDeg + 42f, color.copy(alpha = color.alpha * 0.8f), depth - 1)
-        drawFrostFern(p, branchLen, angleDeg - 42f, color.copy(alpha = color.alpha * 0.8f), depth - 1)
+        val branchLen = length * (0.44f - t * 0.14f)
+        drawFrostFern(p, branchLen, angleDeg + 44f, color.copy(alpha = color.alpha * 0.78f), depth - 1)
+        drawFrostFern(p, branchLen, angleDeg - 44f, color.copy(alpha = color.alpha * 0.78f), depth - 1)
     }
 }
 
@@ -251,7 +338,7 @@ fun TerminalHeaderBar(
         }
     }
 
-    val headerShape = RoundedCornerShape(22.dp)
+    val headerShape = RoundedCornerShape(28.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -262,24 +349,29 @@ fun TerminalHeaderBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
+                .height(56.dp)
                 .clip(headerShape)
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            colors.bgPanel.copy(alpha = 0.84f),
-                            colors.bgElevated.copy(alpha = 0.78f),
-                            colors.bgPanel.copy(alpha = 0.86f)
+                            colors.bgElevated.copy(alpha = if (colors.isLight) 0.80f else 0.78f),
+                            colors.bgPanel.copy(alpha = if (colors.isLight) 0.74f else 0.72f),
+                            colors.bgElevated.copy(alpha = if (colors.isLight) 0.82f else 0.80f)
                         )
                     )
                 )
                 .border(
-                    width = 1.dp,
+                    width = 3.5.dp,
+                    color = colors.glowBlue.copy(alpha = if (colors.isLight) 0.20f else 0.24f),
+                    shape = headerShape
+                )
+                .border(
+                    width = 1.4.dp,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            colors.glassHighlight.copy(alpha = 0.45f),
-                            colors.border.copy(alpha = 0.42f),
-                            colors.primary.copy(alpha = 0.25f)
+                            colors.glassHighlight.copy(alpha = if (colors.isLight) 0.78f else 0.74f),
+                            colors.border.copy(alpha = if (colors.isLight) 0.56f else 0.54f),
+                            colors.glassHighlight.copy(alpha = if (colors.isLight) 0.62f else 0.58f)
                         )
                     ),
                     shape = headerShape
@@ -459,17 +551,23 @@ fun TerminalBottomBar(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            colors.bgElevated.copy(alpha = 0.86f),
-                            colors.bgPanel.copy(alpha = 0.90f)
+                            colors.bgElevated.copy(alpha = if (colors.isLight) 0.84f else 0.80f),
+                            colors.bgPanel.copy(alpha = if (colors.isLight) 0.80f else 0.84f)
                         )
                     )
                 )
                 .border(
-                    width = 1.dp,
+                    width = 3.5.dp,
+                    color = colors.glowBlue.copy(alpha = if (colors.isLight) 0.20f else 0.26f),
+                    shape = dockShape
+                )
+                .border(
+                    width = 1.4.dp,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            colors.glassHighlight.copy(alpha = 0.48f),
-                            colors.border.copy(alpha = 0.35f)
+                            colors.glassHighlight.copy(alpha = if (colors.isLight) 0.78f else 0.74f),
+                            colors.border.copy(alpha = if (colors.isLight) 0.56f else 0.54f),
+                            colors.glassHighlight.copy(alpha = if (colors.isLight) 0.62f else 0.58f)
                         )
                     ),
                     shape = dockShape
@@ -481,7 +579,7 @@ fun TerminalBottomBar(
             TerminalTab.entries.forEach { tab ->
                 val isSelected = tab == activeTab
                 val baseLabel = stringResource(tab.labelRes).removePrefix("[").removeSuffix("]").trim()
-                val pillShape = RoundedCornerShape(22.dp)
+                val pillShape = RoundedCornerShape(24.dp)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -490,12 +588,21 @@ fun TerminalBottomBar(
                         .clip(pillShape)
                         .background(
                             if (isSelected) {
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        colors.primary.copy(alpha = 0.34f),
-                                        colors.glowBlue.copy(alpha = 0.28f)
+                                if (colors.isLight) {
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            colors.primary.copy(alpha = 0.18f),
+                                            colors.glowBlue.copy(alpha = 0.22f)
+                                        )
                                     )
-                                )
+                                } else {
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            colors.primary.copy(alpha = 0.94f),
+                                            colors.info.copy(alpha = 0.84f)
+                                        )
+                                    )
+                                }
                             } else {
                                 Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                             }
@@ -503,8 +610,8 @@ fun TerminalBottomBar(
                         .then(
                             if (isSelected) {
                                 Modifier.border(
-                                    1.dp,
-                                    colors.glassHighlight.copy(alpha = 0.55f),
+                                    1.2.dp,
+                                    colors.glassHighlight.copy(alpha = 0.85f),
                                     pillShape
                                 )
                             } else {
@@ -520,7 +627,11 @@ fun TerminalBottomBar(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         ),
-                        color = if (isSelected) (if (colors.isLight) colors.primary else colors.glassHighlight) else colors.textMuted,
+                        color = when {
+                            isSelected && !colors.isLight -> colors.onPrimaryInverted
+                            isSelected && colors.isLight -> colors.primary
+                            else -> colors.textMuted
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

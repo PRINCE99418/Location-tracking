@@ -217,7 +217,7 @@ data class SettingsUiState(
     val quotaUsed: Int = 0,
     val signalingUrl: String = "wss://echo.websocket.events",
     val traceBaseUrl: String = "https://tracenet.local/t/",
-    val themeMode: net.tracenet.app.ui.theme.AppThemeMode = net.tracenet.app.ui.theme.AppThemeMode.DYNAMIC_AUTO,
+    val themeMode: net.tracenet.app.ui.theme.AppThemeMode = net.tracenet.app.ui.theme.AppThemeMode.ARCTIC_DARK,
     val saveBanner: String? = null
 )
 

@@ -39,11 +39,12 @@ fun TerminalQrCode(
     }
 
     if (matrix != null) {
+        val qrShape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
         Box(
             modifier = modifier
-                .background(colors.bgRoot)
-                .border(1.dp, colors.primary)
-                .padding(8.dp)
+                .background(colors.glassDeep.copy(alpha = 0.85f), qrShape)
+                .border(1.dp, colors.primary.copy(alpha = 0.55f), qrShape)
+                .padding(10.dp)
                 .semantics { contentDescription = cd }
         ) {
             Canvas(modifier = Modifier.size(sizeDp)) {

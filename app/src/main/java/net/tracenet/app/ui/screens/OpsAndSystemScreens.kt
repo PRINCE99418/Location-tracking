@@ -659,12 +659,53 @@ fun SettingsScreen(
         }
 
         item {
-            TerminalPanel(title = "ENCRYPTED KEY VAULT // RUNTIME KEY_ENV") {
+            val presetKeys = listOf(
+                "RAPIDAPI_WA_KEY",
+                "HLR_API_KEY",
+                "TRUECALLER_API_KEY",
+                "GEOIP_API_KEY",
+                "CNIC_REVERSE_API_KEY"
+            )
+            TerminalPanel(title = "ENCRYPTED KEY VAULT · RUNTIME KEY_ENV") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    presetKeys.forEach { preset ->
+                        val active = keyEnvName == preset
+                        val chipShape = RoundedCornerShape(50)
+                        Box(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(chipShape)
+                                .background(
+                                    if (active) colors.primary.copy(alpha = 0.90f)
+                                    else colors.glassDeep.copy(alpha = 0.65f)
+                                )
+                                .border(
+                                    1.dp,
+                                    if (active) colors.glassHighlight else colors.border.copy(alpha = 0.45f),
+                                    chipShape
+                                )
+                                .clickable { keyEnvName = preset }
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .testTag("key_preset_$preset")
+                        ) {
+                            Text(
+                                text = preset,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (active) colors.onPrimaryInverted else colors.textMuted,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
                 TerminalInputField(
                     value = keyEnvName,
                     onValueChange = { keyEnvName = it },
                     label = "KEY_ENV NAME",
-                    placeholder = "HLR_API_KEY"
+                    placeholder = "RAPIDAPI_WA_KEY"
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 TerminalInputField(
@@ -675,13 +716,13 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 TerminalButton(
-                    label = "[ STORE ENCRYPTED KEY ]",
+                    label = "STORE ENCRYPTED KEY",
                     onClick = {
                         onSaveSecretKey(keyEnvName, keyEnvSecret)
                         keyEnvSecret = ""
                     },
-                    accentColor = colors.info,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "settings_save_secret_button"
                 )
             }
         }

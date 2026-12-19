@@ -422,6 +422,7 @@ fun CliConsoleScreen(
         ) {
             listOf(
                 "help",
+                "waosint +923001234567",
                 "ptr 8.8.8.8",
                 "lookalike github.com",
                 "email security@github.com",

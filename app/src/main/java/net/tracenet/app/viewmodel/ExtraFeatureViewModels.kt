@@ -265,6 +265,7 @@ class CliConsoleViewModel @Inject constructor(
     private val handleOsintEngine: net.tracenet.app.domain.HandleOsintEngine,
     private val subdomainArchiveEngine: net.tracenet.app.domain.SubdomainArchiveEngine,
     private val lookalikeDomainEngine: net.tracenet.app.domain.LookalikeDomainEngine,
+    private val whatsAppOsintEngine: net.tracenet.app.domain.WhatsAppOsintEngine,
     private val auditLogRepository: AuditLogRepository
 ) : ViewModel() {
 
@@ -318,6 +319,7 @@ class CliConsoleViewModel @Inject constructor(
             append("  dns <domain>    - Live DNS-over-HTTPS query (A/AAAA/MX/TXT/NS)", CliLineTone.INFO)
             append("  ptr <ipv4>      - Reverse DNS PTR lookup via DoH", CliLineTone.INFO)
             append("  lookalike <dom> - Generate typosquat/lookalike domain variants", CliLineTone.INFO)
+            append("  waosint <phone> - WhatsApp-OSINT (RapidAPI + keyless wa.me)", CliLineTone.INFO)
             append("  email <addr>    - MX / SPF / DMARC & Gravatar public OSINT", CliLineTone.INFO)
             append("  sub <domain>    - Passive CT subdomains (crt.sh) & Wayback", CliLineTone.INFO)
             append("  user <handle>   - Public handle lookup (GitHub/HN/GitLab/...)", CliLineTone.INFO)
@@ -441,6 +443,24 @@ class CliConsoleViewModel @Inject constructor(
                             append("  VARIANTS : ${variants.size} GENERATED", CliLineTone.INFO)
                             variants.forEach { v ->
                                 append("  [${v.technique}] ${v.domain}", CliLineTone.PRIMARY)
+                            }
+                        }
+                    }
+                }
+
+                "waosint" -> {
+                    if (arg.isBlank()) {
+                        append("> ERR: USAGE: waosint +923001234567", CliLineTone.DANGER)
+                    } else {
+                        val rep = whatsAppOsintEngine.inspect(arg)
+                        if (rep.error != null) {
+                            append("> ERR: ${rep.error}", CliLineTone.DANGER)
+                        } else {
+                            append("  MODE     : ${rep.apiMode}", CliLineTone.INFO)
+                            append("  TARGET   : ${rep.e164} (${rep.countryIso}) // ${rep.approxCarrier}", CliLineTone.PRIMARY)
+                            append("  WA.ME    : ${rep.waMeUrl}", CliLineTone.INFO)
+                            rep.endpoints.forEach { ep ->
+                                append("  [${ep.status}] ${ep.label}: ${ep.summary}")
                             }
                         }
                     }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import net.tracenet.app.data.datastore.EncryptedSessionStore
 import net.tracenet.app.data.repo.AuditLogRepository
 import net.tracenet.app.domain.EmailOsintEngine
 import net.tracenet.app.domain.EmailOsintReport
@@ -24,10 +25,12 @@ import net.tracenet.app.domain.LookalikeDomainEngine
 import net.tracenet.app.domain.LookalikeVariant
 import net.tracenet.app.domain.SubdomainArchiveEngine
 import net.tracenet.app.domain.SubdomainArchiveReport
+import net.tracenet.app.domain.WhatsAppOsintEngine
+import net.tracenet.app.domain.WhatsAppOsintReport
 import net.tracenet.app.network.NetworkMonitor
 import javax.inject.Inject
 
-enum class OsintTab { EMAIL, HANDLE, SUBDOMAIN, IOC_LAB, EXIF, LOOKALIKE }
+enum class OsintTab { WA_OSINT, EMAIL, HANDLE, SUBDOMAIN, IOC_LAB, EXIF, LOOKALIKE }
 
 data class OsintHubUiState(
     val activeTab: OsintTab = OsintTab.EMAIL,
@@ -63,7 +66,13 @@ data class OsintHubUiState(
     val lookalikeBusy: Boolean = false,
     val lookalikeResults: List<LookalikeVariant> = emptyList(),
     val lookalikeError: String? = null,
-    val lookalikeCheckedDns: Boolean = false
+    val lookalikeCheckedDns: Boolean = false,
+    // WhatsApp-OSINT (RapidAPI + Keyless Local Mode)
+    val waPhoneInput: String = "",
+    val waBusy: Boolean = false,
+    val waHasApiKey: Boolean = false,
+    val waReport: WhatsAppOsintReport? = null,
+    val waError: String? = null
 )
 
 @HiltViewModel
@@ -73,12 +82,75 @@ class OsintHubViewModel @Inject constructor(
     private val handleEngine: HandleOsintEngine,
     private val subdomainEngine: SubdomainArchiveEngine,
     private val lookalikeEngine: LookalikeDomainEngine,
+    private val whatsAppOsintEngine: WhatsAppOsintEngine,
+    private val sessionStore: EncryptedSessionStore,
     private val auditLogRepository: AuditLogRepository,
     private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(OsintHubUiState())
+    private val _uiState = MutableStateFlow(OsintHubUiState(activeTab = OsintTab.WA_OSINT))
     val uiState: StateFlow<OsintHubUiState> = _uiState.asStateFlow()
+
+    init {
+        refreshWaApiKeyStatus()
+    }
+
+    fun refreshWaApiKeyStatus() {
+        viewModelScope.launch {
+            val hasKey = whatsAppOsintEngine.hasConfiguredKey()
+            _uiState.value = _uiState.value.copy(waHasApiKey = hasKey)
+        }
+    }
+
+    fun onWaPhoneChanged(value: String) {
+        _uiState.value = _uiState.value.copy(waPhoneInput = value, waError = null)
+    }
+
+    fun saveWaRapidApiKey(secretValue: String) {
+        viewModelScope.launch {
+            sessionStore.saveUserApiKey(WhatsAppOsintEngine.KEY_ENV_NAME, secretValue)
+            val hasKey = whatsAppOsintEngine.hasConfiguredKey()
+            _uiState.value = _uiState.value.copy(
+                waHasApiKey = hasKey,
+                waError = if (hasKey) null else "API key cleared — using Keyless Local Mode"
+            )
+            auditLogRepository.log(
+                level = "OK",
+                module = "OSINT_WA",
+                target = WhatsAppOsintEngine.KEY_ENV_NAME,
+                adapterId = "wa_osint_rapidapi",
+                status = if (hasKey) "READY" else "NO_KEY",
+                message = if (hasKey) "Saved encrypted RapidAPI key" else "Cleared RapidAPI key"
+            )
+        }
+    }
+
+    fun runWaOsint(overridePhone: String? = null) {
+        val target = (overridePhone ?: _uiState.value.waPhoneInput).trim()
+        if (target.isBlank()) {
+            _uiState.value = _uiState.value.copy(waError = "Enter a valid phone number (e.g. +923001234567)")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(waPhoneInput = target, waBusy = true, waError = null)
+            val hasKey = whatsAppOsintEngine.hasConfiguredKey()
+            val report = whatsAppOsintEngine.inspect(target)
+            _uiState.value = _uiState.value.copy(
+                waBusy = false,
+                waHasApiKey = hasKey,
+                waReport = report,
+                waError = report.error
+            )
+            auditLogRepository.log(
+                level = if (report.error == null) "OK" else "WARN",
+                module = "OSINT_WA",
+                target = report.e164.ifBlank { target },
+                adapterId = "wa_osint_rapidapi",
+                status = if (report.error != null) "INVALID" else if (hasKey) "FOUND" else "NO_KEY",
+                message = "Mode=${report.apiMode} Endpoints=${report.endpoints.count { it.status == "FOUND" }}/${report.endpoints.size}"
+            )
+        }
+    }
 
     fun selectTab(tab: OsintTab) {
         _uiState.value = _uiState.value.copy(activeTab = tab)

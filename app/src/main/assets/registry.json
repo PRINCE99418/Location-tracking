@@ -11,7 +11,7 @@
     },
     "body_template": null,
     "auth_type": "header",
-    "key_env": "",
+    "key_env": "HLR_API_KEY",
     "jsonpath_map": {
       "name": "$.carrier.name",
       "region": "$.carrier.circle",
@@ -67,7 +67,7 @@
     },
     "body_template": null,
     "auth_type": "query",
-    "key_env": "",
+    "key_env": "GEOIP_API_KEY",
     "jsonpath_map": {
       "city": "$.city",
       "region": "$.region",
@@ -94,7 +94,7 @@
     },
     "body_template": null,
     "auth_type": "bearer",
-    "key_env": "",
+    "key_env": "RAPIDAPI_WA_KEY",
     "jsonpath_map": {
       "registered": "$.exists",
       "name": "$.pushname",
@@ -326,7 +326,7 @@
     },
     "body_template": null,
     "auth_type": "bearer",
-    "key_env": "",
+    "key_env": "TRUECALLER_API_KEY",
     "jsonpath_map": {
       "registered": "$.found",
       "name": "$.data[0].name",
@@ -442,7 +442,7 @@
     },
     "body_template": null,
     "auth_type": "header",
-    "key_env": "",
+    "key_env": "CNIC_REVERSE_API_KEY",
     "jsonpath_map": {
       "registered": "$.found",
       "name": "$.owner_name",

@@ -28,4 +28,54 @@ class ExampleRobolectricTest {
         )
         assertTrue("Expected zero invalid rows in bundled registry.json", summary.rejectedRows.isEmpty())
     }
+
+    @Test
+    fun `whatsapp osint engine parses about photo business flag and json summaries`() {
+        val aboutJson = """{"about":"Hey there! I am using WhatsApp."}"""
+        assertEquals(
+            "Hey there! I am using WhatsApp.",
+            net.tracenet.app.domain.WhatsAppOsintEngine.extractAboutText(aboutJson)
+        )
+        assertEquals(
+            "Custom bio",
+            net.tracenet.app.domain.WhatsAppOsintEngine.extractAboutText("""{"bio":"Custom bio"}""")
+        )
+        assertEquals("", net.tracenet.app.domain.WhatsAppOsintEngine.extractAboutText("null"))
+
+        val fakeB64 = "A".repeat(100)
+        assertEquals(
+            fakeB64,
+            net.tracenet.app.domain.WhatsAppOsintEngine.extractBase64Photo("""{"data":"data:image/jpeg;base64,$fakeB64"}""")
+        )
+        assertEquals(
+            "",
+            net.tracenet.app.domain.WhatsAppOsintEngine.extractBase64Photo("""{"url":"https://example.com/${"x".repeat(90)}.jpg"}""")
+        )
+
+        assertEquals(
+            true,
+            net.tracenet.app.domain.WhatsAppOsintEngine.parseBusinessFlag("""{"isBusiness":true}""")
+        )
+        assertEquals(
+            false,
+            net.tracenet.app.domain.WhatsAppOsintEngine.parseBusinessFlag("""{"is_business":false}""")
+        )
+        assertEquals(
+            null,
+            net.tracenet.app.domain.WhatsAppOsintEngine.parseBusinessFlag("""{"status":"unknown"}""")
+        )
+
+        assertEquals(
+            "2 record(s)",
+            net.tracenet.app.domain.WhatsAppOsintEngine.summarizeJsonValue("""[{"id":1},{"id":2}]""")
+        )
+        assertTrue(
+            net.tracenet.app.domain.WhatsAppOsintEngine.summarizeJsonValue("""{"lastSeen":"nobody","about":"contacts"}""")
+                .contains("lastSeen: nobody")
+        )
+        assertEquals(
+            "No public data",
+            net.tracenet.app.domain.WhatsAppOsintEngine.summarizeJsonValue("{}")
+        )
+    }
 }

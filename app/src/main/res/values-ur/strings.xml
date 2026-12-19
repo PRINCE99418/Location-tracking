@@ -224,4 +224,9 @@
     <string name="theme_mode_dynamic">ڈائنامک</string>
     <string name="theme_mode_dark">آئس ڈارک</string>
     <string name="theme_mode_light">آئس لائٹ</string>
+    <string name="osint_tab_wa">WA OSINT</string>
+    <string name="wa_osint_card_title">WHATSAPP-OSINT · RAPIDAPI + لوکل</string>
+    <string name="wa_osint_key_hint">کی لیس لوکل موڈ فوری کام کرتا ہے (E.164 چیک، ریجن ہنٹ، wa.me لنک اور QR)۔ لائیو پروفائل، اباؤٹ، بزنس اور پرائیویسی چیک کے لیے whatsapp-osint.p.rapidapi.com کی اپنی RapidAPI کلید یہاں پیسٹ کریں (ڈیوائس پر انکرپٹڈ محفوظ ہوگی) یا AI Studio Secrets میں RAPIDAPI_WA_KEY شامل کریں۔</string>
+    <string name="wa_osint_phone_label">ہدف WHATSAPP نمبر (E.164)</string>
+    <string name="wa_osint_run_btn">[ WA OSINT چلائیں ]</string>
 </resources>

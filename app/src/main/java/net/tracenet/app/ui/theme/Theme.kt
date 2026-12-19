@@ -30,7 +30,7 @@ enum class AppThemeMode(val storageKey: String, val label: String) {
 
     companion object {
         fun fromKey(raw: String?): AppThemeMode =
-            entries.firstOrNull { it.storageKey == raw } ?: DYNAMIC_AUTO
+            entries.firstOrNull { it.storageKey == raw } ?: ARCTIC_DARK
     }
 }
 
@@ -122,11 +122,11 @@ private val ArcticLightColorScheme = lightColorScheme(
 )
 
 private val FrostedGlassShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 private fun semanticFromDynamicScheme(
@@ -176,7 +176,7 @@ private fun semanticFromDynamicScheme(
 
 @Composable
 fun TraceNetTheme(
-    themeMode: AppThemeMode = AppThemeMode.DYNAMIC_AUTO,
+    themeMode: AppThemeMode = AppThemeMode.ARCTIC_DARK,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current

@@ -424,6 +424,8 @@ fun PipelineScreen(
     state: PipelineUiState,
     onOpenResult: () -> Unit,
     onAbort: () -> Unit,
+    onOpenSettings: () -> Unit = {},
+    onOpenWaOsint: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
@@ -442,7 +444,7 @@ fun PipelineScreen(
             }
         ) {
             Text(
-                text = "> TARGET: ${state.targetE164}",
+                text = "TARGET: ${state.targetE164}",
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text
             )
@@ -455,18 +457,20 @@ fun PipelineScreen(
         }
 
         TerminalPanel(
-            title = "STDOUT // ADAPTER STREAM",
+            title = "LIVE TELEMETRY STREAM",
             modifier = Modifier.weight(1f)
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(state.logs) { line ->
                     val lineColor = when {
-                        line.contains("FOUND") || line.contains("DONE") -> colors.primary
-                        line.contains("NO_KEY") || line.contains("DISABLED") -> colors.info
-                        line.contains("BLOCKED") || line.contains("WARN") -> colors.warn
+                        line.contains("FOUND") || line.contains("READY") ||
+                            line.contains("LINK_READY") || line.contains("DONE") -> colors.primary
+                        line.contains("[OPT]") || line.contains("[TIP]") ||
+                            line.contains("NO_KEY") || line.contains("DISABLED") -> colors.info
+                        line.contains("BLOCKED") || line.contains("WARN") || line.contains("SKIPPED") -> colors.warn
                         line.contains("ERR") || line.contains("LIMIT") || line.contains("TIMEOUT") -> colors.danger
                         else -> colors.text
                     }
@@ -479,26 +483,42 @@ fun PipelineScreen(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (state.isRunning) {
-                TerminalButton(
-                    label = stringResource(R.string.pipeline_abort),
-                    onClick = onAbort,
-                    accentColor = colors.danger,
-                    modifier = Modifier.weight(1f),
-                    testTag = "pipeline_abort_button"
-                )
-            }
-            if (state.isComplete) {
+        if (state.isRunning) {
+            TerminalButton(
+                label = stringResource(R.string.pipeline_abort),
+                onClick = onAbort,
+                accentColor = colors.danger,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "pipeline_abort_button"
+            )
+        }
+        if (state.isComplete) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TerminalButton(
                     label = stringResource(R.string.pipeline_open_result),
                     onClick = onOpenResult,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     testTag = "pipeline_open_result_button"
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TerminalButton(
+                        label = "WA OSINT",
+                        onClick = onOpenWaOsint,
+                        accentColor = colors.info,
+                        modifier = Modifier.weight(1f),
+                        testTag = "pipeline_open_wa_osint_button"
+                    )
+                    TerminalButton(
+                        label = "CONFIGURE KEYS",
+                        onClick = onOpenSettings,
+                        accentColor = colors.border,
+                        modifier = Modifier.weight(1f),
+                        testTag = "pipeline_configure_keys_button"
+                    )
+                }
             }
         }
     }

@@ -261,7 +261,9 @@ fun TraceNavGraph() {
                             onAbort = {
                                 pipelineVm.abort()
                                 navController.popBackStack()
-                            }
+                            },
+                            onOpenSettings = { navController.navigate(SettingsRoute) },
+                            onOpenWaOsint = { navController.navigate(OsintHubRoute) }
                         )
                     }
 
@@ -458,7 +460,10 @@ fun TraceNavGraph() {
                             onInspectImage = osintVm::inspectImage,
                             onLookalikeChanged = osintVm::onLookalikeChanged,
                             onGenerateLookalikes = osintVm::generateLookalikes,
-                            onProbeLookalikeDns = osintVm::probeLookalikeDns
+                            onProbeLookalikeDns = osintVm::probeLookalikeDns,
+                            onWaPhoneChanged = osintVm::onWaPhoneChanged,
+                            onRunWaOsint = osintVm::runWaOsint,
+                            onSaveWaRapidApiKey = osintVm::saveWaRapidApiKey
                         )
                     }
 

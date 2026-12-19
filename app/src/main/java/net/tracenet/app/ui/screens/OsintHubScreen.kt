@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -91,6 +93,9 @@ fun OsintHubScreen(
     onLookalikeChanged: (String) -> Unit = {},
     onGenerateLookalikes: (String?) -> Unit = {},
     onProbeLookalikeDns: () -> Unit = {},
+    onWaPhoneChanged: (String) -> Unit = {},
+    onRunWaOsint: (String?) -> Unit = {},
+    onSaveWaRapidApiKey: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTraceColors.current
@@ -101,72 +106,69 @@ fun OsintHubScreen(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // 2x3 Terminal tab grid (all 6 OSINT modules crisp with >=48dp touch targets)
-        val tabRows = listOf(
-            listOf(
-                OsintTab.EMAIL to R.string.osint_tab_email,
-                OsintTab.HANDLE to R.string.osint_tab_handle,
-                OsintTab.SUBDOMAIN to R.string.osint_tab_sub
-            ),
-            listOf(
-                OsintTab.IOC_LAB to R.string.osint_tab_ioc,
-                OsintTab.EXIF to R.string.osint_tab_exif,
-                OsintTab.LOOKALIKE to R.string.osint_tab_lookalike
-            )
+        val allTabs = listOf(
+            OsintTab.WA_OSINT to R.string.osint_tab_wa,
+            OsintTab.EMAIL to R.string.osint_tab_email,
+            OsintTab.HANDLE to R.string.osint_tab_handle,
+            OsintTab.SUBDOMAIN to R.string.osint_tab_sub,
+            OsintTab.IOC_LAB to R.string.osint_tab_ioc,
+            OsintTab.EXIF to R.string.osint_tab_exif,
+            OsintTab.LOOKALIKE to R.string.osint_tab_lookalike
         )
-        val tabShape = RoundedCornerShape(20.dp)
-        Column(
+        val tabShape = RoundedCornerShape(22.dp)
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(tabShape)
                 .background(colors.bgPanel.copy(alpha = 0.68f))
                 .border(1.dp, colors.border.copy(alpha = 0.48f), tabShape)
+                .horizontalScroll(rememberScrollState())
                 .padding(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            tabRows.forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+            allTabs.forEach { (tab, labelRes) ->
+                val selected = tab == uiState.activeTab
+                val label = stringResource(labelRes)
+                val pillShape = RoundedCornerShape(16.dp)
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .height(48.dp)
+                        .clip(pillShape)
+                        .background(
+                            if (selected) colors.primary.copy(alpha = 0.24f) else colors.glassDeep.copy(alpha = 0.42f)
+                        )
+                        .border(
+                            1.dp,
+                            if (selected) colors.primary else colors.border.copy(alpha = 0.28f),
+                            pillShape
+                        )
+                        .clickable { onSelectTab(tab) }
+                        .padding(horizontal = 14.dp)
+                        .testTag("osint_tab_${tab.name.lowercase()}"),
+                    contentAlignment = Alignment.Center
                 ) {
-                    rowItems.forEach { (tab, labelRes) ->
-                        val selected = tab == uiState.activeTab
-                        val label = stringResource(labelRes)
-                        val pillShape = RoundedCornerShape(14.dp)
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .minimumInteractiveComponentSize()
-                                .height(48.dp)
-                                .clip(pillShape)
-                                .background(
-                                    if (selected) colors.primary.copy(alpha = 0.24f) else colors.glassDeep.copy(alpha = 0.42f)
-                                )
-                                .border(
-                                    1.dp,
-                                    if (selected) colors.glassHighlight.copy(alpha = 0.55f) else colors.border.copy(alpha = 0.28f),
-                                    pillShape
-                                )
-                                .clickable { onSelectTab(tab) }
-                                .testTag("osint_tab_${tab.name.lowercase()}"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                ),
-                                color = if (selected) colors.glassHighlight else colors.textMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (selected) (if (colors.isLight) colors.primary else colors.glassHighlight) else colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
 
         when (uiState.activeTab) {
+            OsintTab.WA_OSINT -> WhatsAppOsintPane(
+                uiState = uiState,
+                onWaPhoneChanged = onWaPhoneChanged,
+                onRunWaOsint = onRunWaOsint,
+                onSaveWaRapidApiKey = onSaveWaRapidApiKey,
+                modifier = Modifier.weight(1f)
+            )
             OsintTab.EMAIL -> EmailOsintPane(
                 uiState = uiState,
                 onEmailChanged = onEmailChanged,

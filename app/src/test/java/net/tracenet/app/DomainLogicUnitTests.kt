@@ -196,4 +196,33 @@ class DomainLogicUnitTests {
         assertTrue(engine.generateVariants("not a domain").isEmpty())
         assertTrue(engine.generateVariants("").isEmpty())
     }
+
+    @Test
+    fun `whatsapp osint report formatter renders key target and endpoint details`() {
+        val report = net.tracenet.app.domain.WhatsAppOsintReport(
+            e164 = "+923001234567",
+            e164NoPlus = "923001234567",
+            countryName = "Pakistan",
+            countryIso = "PK",
+            approxCarrier = "JAZZ (MOBILINK)",
+            approxCircle = "NATIONAL",
+            waMeUrl = "https://wa.me/923001234567",
+            waWebUrl = "https://api.whatsapp.com/send?phone=923001234567",
+            apiMode = "LIVE_RAPIDAPI",
+            aboutText = "Available",
+            isBusiness = true,
+            linkedDevicesInfo = "2 record(s)",
+            privacyInfo = "lastSeen: contacts",
+            endpoints = listOf(
+                net.tracenet.app.domain.WaEndpointResult("about", "About / Status (/about)", "FOUND", "Available")
+            )
+        )
+        val text = report.formatReport()
+        assertTrue(text.contains("TRACENET WHATSAPP-OSINT REPORT"))
+        assertTrue(text.contains("+923001234567"))
+        assertTrue(text.contains("https://wa.me/923001234567"))
+        assertTrue(text.contains("ABOUT     : Available"))
+        assertTrue(text.contains("BUSINESS  : YES"))
+        assertTrue(text.contains("[FOUND] About / Status (/about): Available"))
+    }
 }
